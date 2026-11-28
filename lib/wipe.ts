@@ -45,3 +45,11 @@ export function wipeTarget(href: string, current: string): string | null {
   if (to.pathname === from.pathname) return null;
   return `${to.pathname}${to.search}${to.hash}`;
 }
+
+/**
+ * Whether back or forward should cover the page. Only when the route changes:
+ * moving between anchors on one page (Contact is a hash link everywhere) fires
+ * popstate too, and a cover then would wait forever for a route that never
+ * arrives.
+ */
+export const popCovers = (fromPath: string, toPath: string) => fromPath !== toPath;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextWipePhase, wipeTarget } from "@/lib/wipe";
+import { nextWipePhase, popCovers, wipeTarget } from "@/lib/wipe";
 
 describe("nextWipePhase", () => {
   it("covers on a click from rest", () => {
@@ -54,5 +54,17 @@ describe("wipeTarget", () => {
   it("leaves other sites to the browser", () => {
     expect(wipeTarget("https://instagram.com/x", here)).toBeNull();
     expect(wipeTarget("mailto:a@b.c", here)).toBeNull();
+  });
+});
+
+describe("popCovers", () => {
+  it("covers when back or forward changes the page", () => {
+    expect(popCovers("/bts", "/work")).toBe(true);
+  });
+
+  it("leaves the page alone when back or forward only moves between anchors on it", () => {
+    // Contact is a hash link on every page: back from /press#contact to /press
+    // changes no route, so nothing would ever arrive to uncover a cover.
+    expect(popCovers("/press", "/press")).toBe(false);
   });
 });

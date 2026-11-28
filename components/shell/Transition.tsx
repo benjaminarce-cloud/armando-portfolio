@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import { getLenis } from "@/components/shell/SmoothScroll";
 import { gsap, prefersReducedMotion, ScrollTrigger } from "@/lib/gsap";
-import { nextWipePhase, type WipeEvent, type WipePhase } from "@/lib/wipe";
+import { nextWipePhase, popCovers, type WipeEvent, type WipePhase } from "@/lib/wipe";
 
 const TransitionContext = createContext<{ go: (href: string) => void }>({ go: () => {} });
 
@@ -44,6 +44,9 @@ export default function TransitionProvider({ children }: { children: React.React
   const fallback = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Back and forward keep the scroll position the browser restores.
   const restoring = useRef(false);
+  // The route on screen, to tell a back/forward between pages from one between
+  // anchors on the same page.
+  const shown = useRef(pathname);
 
   const send = (event: WipeEvent) => {
     phase.current = nextWipePhase(phase.current, event);
@@ -69,6 +72,9 @@ export default function TransitionProvider({ children }: { children: React.React
     lenis?.start();
 
     const sweepOff = () => {
+      // A link clicked while this page was settling has already started the
+      // next cover; sweeping off now would kill it mid-way.
+      if (phase.current !== "uncovering") return;
       gsap.killTweensOf(el);
       const done = () => {
         send("uncovered");
@@ -94,6 +100,7 @@ export default function TransitionProvider({ children }: { children: React.React
     let frames = 0;
     let steady = 0;
     const aim = () => {
+      if (phase.current !== "uncovering") return;
       const anchor = document.querySelector<HTMLElement>(target);
       if (!anchor) return sweepOff();
       const off = anchor.getBoundingClientRect().top - 96;
@@ -149,6 +156,7 @@ export default function TransitionProvider({ children }: { children: React.React
 
   // The new page has rendered under the dune.
   useEffect(() => {
+    shown.current = pathname;
     if (phase.current === "covered") send("routeChanged");
     if (phase.current === "uncovering") uncover();
   }, [pathname, uncover]);
@@ -158,7 +166,7 @@ export default function TransitionProvider({ children }: { children: React.React
   useEffect(() => {
     const onPop = () => {
       const el = overlay.current;
-      if (!el) return;
+      if (!el || !popCovers(shown.current, window.location.pathname)) return;
       send("pop");
       hash.current = "";
       restoring.current = true;
