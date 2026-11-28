@@ -1,3 +1,4 @@
+import type { ClientId } from "@/lib/clients";
 import { clipBySlug, clipSources, type Ratio } from "@/lib/clips";
 import { imageUrl } from "@/lib/media";
 import { PHOTO_MANIFEST, photosByPrefix, type PhotoRatio } from "@/lib/photo-manifest";
@@ -41,6 +42,13 @@ export type Project = {
   note?: string | string[];
   /** Where the finished piece lives in full, when it is published elsewhere. */
   link?: { label: string; href: string };
+  /** Who it was made with — see lib/clients.ts. */
+  client: ClientId;
+  /**
+   * The monthly drop it arrived in, as "YYYY-MM". Work from before the drops
+   * were dated has none. The newest drop is what the site marks as new.
+   */
+  drop?: string;
   /** The piece whose still becomes the tile. Must be in `media`. */
   cover: string;
   media: ProjectMedia[];
@@ -77,6 +85,8 @@ export const projects: Project[] = [
   {
     slug: "kendra-scott",
     title: "Kendra Scott",
+    client: "kendra-scott",
+    drop: "2026-11",
     subject: "Texas Gameday",
     year: 2026,
     kind: "video",
@@ -88,6 +98,8 @@ export const projects: Project[] = [
   {
     slug: "cash-app",
     title: "Cash App",
+    client: "cash-app",
+    drop: "2026-11",
     subject: "Lightning Lake Bait House — Los Angeles",
     year: 2026,
     kind: "video",
@@ -99,6 +111,8 @@ export const projects: Project[] = [
   {
     slug: "game-one",
     title: "Game One",
+    client: "sdsu-basketball",
+    drop: "2026-11",
     subject: "Aztec Basketball — Pregame",
     year: 2026,
     kind: "video",
@@ -110,6 +124,8 @@ export const projects: Project[] = [
   {
     slug: "bill-walton-classic",
     title: "Bill Walton Classic",
+    client: "sdsu-basketball",
+    drop: "2026-11",
     subject: "Aztec Basketball — Pregame",
     year: 2026,
     kind: "video",
@@ -123,6 +139,8 @@ export const projects: Project[] = [
   {
     slug: "volleyball",
     title: "Volleyball",
+    client: "sdsu-athletics",
+    drop: "2026-10",
     subject: "Aztec Volleyball",
     year: 2026,
     kind: "video",
@@ -134,6 +152,7 @@ export const projects: Project[] = [
   {
     slug: "world-cup-final",
     title: "World Cup Final",
+    client: "also",
     subject: "New York City",
     year: 2026,
     kind: "video",
@@ -145,6 +164,7 @@ export const projects: Project[] = [
   {
     slug: "cam-ward",
     title: "Cam Ward",
+    client: "nfl",
     subject: "Under Armour QB Academy",
     year: 2025,
     kind: "video",
@@ -156,6 +176,7 @@ export const projects: Project[] = [
   {
     slug: "carnell-tate",
     title: "Carnell Tate",
+    client: "nfl",
     subject: "Portrait",
     year: 2026,
     kind: "video",
@@ -167,6 +188,7 @@ export const projects: Project[] = [
   {
     slug: "miles-byrd",
     title: "Beyond the Jersey",
+    client: "sdsu-basketball",
     subject: "Miles Byrd",
     year: 2026,
     kind: "video",
@@ -192,6 +214,7 @@ export const projects: Project[] = [
   {
     slug: "ncaa-golf",
     title: "NCAA Golf Championships",
+    client: "also",
     subject: "Postcards — Eleven Parts",
     year: 2026,
     kind: "video",
@@ -217,6 +240,8 @@ export const projects: Project[] = [
   {
     slug: "schedule-release",
     title: "Schedule Release",
+    client: "sdsu-basketball",
+    drop: "2026-09",
     subject: "Aztec Basketball",
     year: 2026,
     kind: "video",
@@ -234,6 +259,8 @@ export const projects: Project[] = [
   {
     slug: "tecs-on-film",
     title: "Tecs on Film",
+    client: "sdsu-basketball",
+    drop: "2026-09",
     subject: "Aztec Basketball — 35mm",
     year: 2026,
     kind: "photo",
@@ -245,6 +272,8 @@ export const projects: Project[] = [
   {
     slug: "blackout",
     title: "Blackout at Viejas",
+    client: "sdsu-basketball",
+    drop: "2026-09",
     subject: "Aztec Basketball — Trailer",
     year: 2026,
     kind: "video",
@@ -256,6 +285,8 @@ export const projects: Project[] = [
   {
     slug: "football-game",
     title: "At the Football Game",
+    client: "sdsu-basketball",
+    drop: "2026-09",
     subject: "Aztec Basketball",
     year: 2026,
     kind: "video",
@@ -267,6 +298,8 @@ export const projects: Project[] = [
   {
     slug: "day-at-the-races",
     title: "Day at the Races",
+    client: "also",
+    drop: "2026-09",
     subject: "Recap",
     year: 2026,
     kind: "video",
@@ -278,6 +311,8 @@ export const projects: Project[] = [
   {
     slug: "soccer",
     title: "Soccer",
+    client: "sdsu-athletics",
+    drop: "2026-10",
     subject: "Aztec Women's Soccer — Media Day",
     year: 2026,
     kind: "video",
@@ -289,6 +324,7 @@ export const projects: Project[] = [
   {
     slug: "reel",
     title: "Reel",
+    client: "also",
     subject: "Selected Work",
     year: 2026,
     kind: "video",
@@ -300,6 +336,7 @@ export const projects: Project[] = [
   {
     slug: "aztec-season",
     title: "Aztec Basketball",
+    client: "sdsu-basketball",
     subject: "The Season",
     year: 2026,
     kind: "video",
@@ -319,6 +356,7 @@ export const projects: Project[] = [
   {
     slug: "chase",
     title: "Blenders Eyewear",
+    client: "blenders",
     subject: "Chase Fisher — Documentary Trailer",
     year: 2026,
     kind: "video",
@@ -334,6 +372,7 @@ export const projects: Project[] = [
   {
     slug: "nascar",
     title: "NASCAR San Diego",
+    client: "nascar",
     subject: "Official Livestream",
     year: 2026,
     kind: "photo",
@@ -362,6 +401,7 @@ export const projects: Project[] = [
   {
     slug: "trell",
     title: "Mic'd Up",
+    client: "sdsu-basketball",
     subject: "Trell",
     year: 2026,
     kind: "video",
@@ -373,6 +413,7 @@ export const projects: Project[] = [
   {
     slug: "suit-state",
     title: "Suit State",
+    client: "sdsu-basketball",
     subject: "Aztec Basketball",
     year: 2026,
     kind: "video",
@@ -384,6 +425,7 @@ export const projects: Project[] = [
   {
     slug: "jaelan-phillips",
     title: "Loma Linda",
+    client: "nfl",
     subject: "Jaelan Phillips",
     year: 2026,
     kind: "photo",
@@ -405,6 +447,7 @@ export const projects: Project[] = [
   {
     slug: "matthew-stafford",
     title: "Miller Children's",
+    client: "nfl",
     subject: "Matthew Stafford",
     year: 2026,
     kind: "photo",
@@ -416,6 +459,7 @@ export const projects: Project[] = [
   {
     slug: "aztec-practice",
     title: "Practice",
+    client: "sdsu-basketball",
     subject: "Aztec Basketball — Postcards",
     year: 2026,
     kind: "video",
@@ -440,6 +484,7 @@ export const projects: Project[] = [
   {
     slug: "elzie",
     title: "Elzie",
+    client: "sdsu-basketball",
     subject: "Aztec Basketball",
     year: 2026,
     kind: "video",
@@ -451,6 +496,7 @@ export const projects: Project[] = [
   {
     slug: "tae",
     title: "The Dunk",
+    client: "sdsu-basketball",
     subject: "Tae",
     year: 2026,
     kind: "video",
@@ -462,6 +508,7 @@ export const projects: Project[] = [
   {
     slug: "offseason",
     title: "Offseason",
+    client: "sdsu-basketball",
     subject: "Aztec Basketball",
     year: 2026,
     kind: "video",
@@ -473,6 +520,7 @@ export const projects: Project[] = [
   {
     slug: "strictly-run-club",
     title: "Strictly Run Club",
+    client: "also",
     subject: "San Diego",
     year: 2025,
     kind: "video",
@@ -484,6 +532,7 @@ export const projects: Project[] = [
   {
     slug: "ghost-town",
     title: "Ghost Town",
+    client: "also",
     subject: "Short",
     year: 2026,
     kind: "video",
@@ -495,6 +544,7 @@ export const projects: Project[] = [
   {
     slug: "graduation",
     title: "Graduation",
+    client: "sdsu-athletics",
     subject: "San Diego State",
     year: 2026,
     kind: "photo",
@@ -531,6 +581,7 @@ export const projects: Project[] = [
   {
     slug: "softball",
     title: "Colors",
+    client: "sdsu-athletics",
     subject: "Aztec Softball",
     year: 2026,
     kind: "video",
@@ -542,6 +593,7 @@ export const projects: Project[] = [
   {
     slug: "track-field",
     title: "Track & Field",
+    client: "sdsu-athletics",
     subject: "Aztec Athletics",
     year: 2025,
     kind: "video",
@@ -557,6 +609,7 @@ export const projects: Project[] = [
   {
     slug: "axo",
     title: "Alpha Chi Omega",
+    client: "also",
     subject: "Recap",
     year: 2026,
     kind: "video",
@@ -568,6 +621,7 @@ export const projects: Project[] = [
   {
     slug: "food-drive",
     title: "Food Drive",
+    client: "also",
     subject: "Hoover High School",
     year: 2026,
     kind: "video",
@@ -579,6 +633,7 @@ export const projects: Project[] = [
   {
     slug: "aztec-stills",
     title: "Aztec Basketball",
+    client: "sdsu-basketball",
     subject: "Stills",
     year: 2026,
     kind: "photo",
@@ -603,6 +658,7 @@ export const projects: Project[] = [
   {
     slug: "juun",
     title: "JUUN",
+    client: "also",
     subject: "Brand",
     year: 2026,
     kind: "photo",
@@ -614,6 +670,7 @@ export const projects: Project[] = [
   {
     slug: "35mm",
     title: "35mm",
+    client: "also",
     subject: "Scans",
     year: 2026,
     kind: "photo",
@@ -629,6 +686,7 @@ export const projects: Project[] = [
   {
     slug: "studio",
     title: "Studio",
+    client: "also",
     subject: "Portraits",
     year: 2026,
     kind: "photo",
@@ -643,6 +701,7 @@ export const projects: Project[] = [
   {
     slug: "weight-room",
     title: "Weight Room",
+    client: "sdsu-basketball",
     subject: "Aztec Basketball",
     year: 2026,
     kind: "photo",
@@ -654,6 +713,7 @@ export const projects: Project[] = [
   {
     slug: "color-grades",
     title: "Color Grades",
+    client: "also",
     subject: "Reel",
     year: 2026,
     kind: "video",
@@ -665,6 +725,7 @@ export const projects: Project[] = [
   {
     slug: "dumps",
     title: "Dumps",
+    client: "also",
     subject: "Personal",
     year: 2026,
     kind: "video",
