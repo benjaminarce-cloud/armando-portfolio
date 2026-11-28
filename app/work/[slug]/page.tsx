@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breakdown from "@/components/Breakdown";
-import SiteFooter from "@/components/SiteFooter";
-import SiteMark from "@/components/SiteMark";
 import { projects, projectBySlug } from "@/lib/projects";
 
 export function generateStaticParams() {
@@ -50,9 +48,7 @@ export default async function ProjectPage({
 
   return (
     <div className="flex min-h-screen flex-col">
-      <SiteMark filters={false} />
-
-      <main className="frame mt-14 flex-1 lg:mt-20">
+      <div className="frame flex-1 pt-32 lg:pt-40">
         <div className="border-b border-[color:var(--rule)] pb-5">
           <div className="flex items-end justify-between gap-6">
             <div className="min-w-0">
@@ -118,9 +114,8 @@ export default async function ProjectPage({
             &larr; Index
           </Link>
         </div>
-      </main>
+      </div>
 
-      <SiteFooter />
     </div>
   );
 }

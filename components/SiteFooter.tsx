@@ -1,65 +1,45 @@
-import Link from "next/link";
-import { HEADER_SOCIALS, socials } from "@/lib/socials";
+import { socials } from "@/lib/socials";
 
 export const EMAIL = "a.mando.film@gmail.com";
 
-const marks = HEADER_SOCIALS.map((name) =>
-  socials.find((s) => s.name === name)
-).filter((s): s is (typeof socials)[number] => Boolean(s));
-
 /**
- * The bottom of every page: the address, the marks, and the way to /me.
+ * The bottom of every page, and the site's contact.
  *
- * The old footer set "Email Me" at 86px, which was the largest type on the
- * site and sat under every page of work shouting past it. The address is the
- * whole point and it fits on one line, so it gets one line.
+ * There is no contact page: the address is the whole of it, so it is set as
+ * large as the labels on the work and sits under every page. Nav's "Contact"
+ * scrolls here from wherever you are.
+ *
+ * `scorpion` is where the footer's one scorpion crawls (components/scorpions).
+ * It is passed in from the layout so this stays a server component.
  */
-export default function SiteFooter() {
+export default function SiteFooter({ scorpion }: { scorpion?: React.ReactNode }) {
   return (
-    <footer className="frame mt-20 border-t border-[color:var(--rule)] py-8 lg:mt-28">
-      <div className="flex flex-col gap-6 sm:flex-row sm:items-baseline sm:justify-between">
-        <a
-          href={`mailto:${EMAIL}`}
-          className="caps u w-fit transition-opacity hover:opacity-55"
-        >
+    <footer id="contact" className="footer">
+      <div className="frame">
+        <a href={`mailto:${EMAIL}`} className="footer-email label">
           {EMAIL}
         </a>
 
-        <div className="flex items-center gap-5">
-          {marks.map((social) => (
-            <a
-              key={social.name}
-              href={social.href}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={`${social.name} — ${social.handle}`}
-              className="block"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                className="h-[15px] w-[15px] fill-[color:var(--muted)] transition-colors hover:fill-[color:var(--fg)]"
-              >
-                <path d={social.path} />
-              </svg>
-            </a>
-          ))}
+        <div className="footer-row">
+          <ul className="footer-socials">
+            {socials.map((s) => (
+              <li key={s.name}>
+                <a href={s.href} target="_blank" rel="noreferrer" className="footer-social">
+                  <span>{s.name}</span>
+                  <span className="footer-handle">{s.handle}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
 
-          <Link
-            href="/socials"
-            className="caps-xs text-[color:var(--muted)] transition-colors hover:text-[color:var(--fg)]"
-          >
-            All
-          </Link>
+        <div className="footer-base">
+          <span>© 2026 Armando Aguilar</span>
+          <span>Mexicali — San Diego</span>
         </div>
       </div>
 
-      <div className="mt-8 flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
-        <p className="caps-xs text-[color:var(--muted)]">
-          San Diego, California
-        </p>
-        <p className="caps-xs text-[color:var(--muted)]">&copy; 2026 Mando</p>
-      </div>
+      {scorpion ? <div className="footer-scorpion">{scorpion}</div> : null}
     </footer>
   );
 }

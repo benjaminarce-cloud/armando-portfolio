@@ -1,47 +1,68 @@
 @import "tailwindcss";
 
 /* -----------------------------------------------------------
-   MANDO — Armando Aguilar
+   MANDO — the desert
 
-   White paper, black ink, and a neo-grotesque set small.
-   The register is Off-White's: Helvetica Neue in uppercase,
-   10-12px, tracking pulled in tight, structure carried by
-   rules and whitespace rather than by size or weight.
+   Armando's brief: "darker earthy tones, grain, and subtle
+   textures. Minimal white, mainly for headings or elements that
+   need to pop." So the ground is near-black brown, body text is
+   sand, white (bone) is kept for headings and anything that has
+   to be seen first, and copper is the one accent — the progress
+   bar, the active link, a hover.
 
-   Nothing here is a Didone and nothing is set wide. The old
-   build ran display serif at 0.24em tracking, which is what
-   read as corporate.
+   Three faces, three jobs:
+   - Big Shoulders at its display size: the oversized labels, the
+     wordmark, the counter. Condensed and heavy enough to set a
+     client's name across the whole width.
+   - Instrument Serif: his voice — quotes, the few lines that
+     are his.
+   - IBM Plex Mono: credits, years, roles. Small and plain.
 ------------------------------------------------------------ */
 
+@theme inline {
+  --color-night: #0e0a07;
+  --color-ground: #16100b;
+  --color-dune: #1f160f;
+  --color-bone: #efe7da;
+  --color-sand: #b49a7c;
+  --color-dust: #9c8770;
+  --color-copper: #c77b3e;
+  --color-scorpion: #0a0604;
+  --color-paper: #d4c6ad;
+
+  --font-display: var(--font-shoulders), "Arial Narrow", Impact, sans-serif;
+  --font-serif: var(--font-instrument), Georgia, serif;
+  --font-mono: var(--font-plex), ui-monospace, Menlo, monospace;
+}
+
 :root {
-  --bg: #ffffff;
-  --fg: #0a0a0a;
-  --muted: #8c8c8c;
-  --rule: #e2e2e2;
+  /* Kept for the components that still read the old names (Breakdown,
+     Lightbox, FilmPlayer); they point at the desert palette now. */
+  --bg: var(--color-ground);
+  --fg: var(--color-bone);
+  --muted: var(--color-dust);
+  --rule: rgb(239 231 218 / 0.12);
+
+  --gutter: clamp(16px, 3.4vw, 48px);
+  --ease-out: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --ease-lift: cubic-bezier(0.77, 0, 0.18, 1);
+  color-scheme: dark;
 }
 
 html {
-  /* Helvetica Neue where it exists (this is the reference face), Inter as the
-     web fallback everywhere else. Both are neutral grotesques, so the page
-     holds its shape either way. */
-  font-family: "Helvetica Neue", Helvetica, var(--font-sans), Arial, sans-serif;
-  background: var(--bg);
-}
-
-html,
-body {
-  height: 100%;
+  background: var(--color-ground);
 }
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--fg);
-  font-size: 11px;
-  line-height: 1.5;
-  letter-spacing: 0.01em;
+  background: var(--color-ground);
+  color: var(--color-sand);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
 }
 
 a {
@@ -50,135 +71,255 @@ a {
 }
 
 ::selection {
-  background: var(--fg);
-  color: var(--bg);
+  background: var(--color-copper);
+  color: var(--color-night);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-copper);
+  outline-offset: 3px;
+}
+
+img,
+video {
+  display: block;
+  max-width: 100%;
 }
 
 @layer components {
   /* -----------------------------
+     Measure
+  ------------------------------ */
+
+  /* Full width with a gutter. The site is not centred in a column — the
+     labels run edge to edge and the work is placed against them. */
+  .frame {
+    width: 100%;
+    padding-inline: var(--gutter);
+  }
+
+  /* -----------------------------
      Type
   ------------------------------ */
 
-  /* The brand. Uppercase, tight, optically flush left — the tracking is
-     negative so the letters close up the way a logotype does. */
-  .wordmark {
+  /* The oversized label: a client's name, a page's name. The optical size is
+     pinned to the top of the axis so the condensed display cut is what
+     renders at every size. */
+  .label {
+    font-family: var(--font-display);
+    font-variation-settings: "opsz" 72;
+    font-weight: 900;
     text-transform: uppercase;
-    font-weight: 500;
-    letter-spacing: -0.02em;
-    line-height: 0.9;
-  }
-
-  /* The legal name, set under the brand at a fraction of the size. */
-  .byline {
-    text-transform: uppercase;
-    font-weight: 400;
-    font-size: 9px;
-    letter-spacing: 0.06em;
-    line-height: 1.2;
-  }
-
-  /* Headlines. Same face as everything else — scale does the work. */
-  .display {
-    text-transform: uppercase;
-    font-weight: 500;
-    line-height: 0.94;
+    line-height: 0.8;
     letter-spacing: -0.015em;
+    color: var(--color-bone);
   }
 
-  /* Structural caps: nav, labels, meta, captions. Tight, not spread. */
-  .caps {
-    text-transform: uppercase;
-    font-weight: 500;
-    letter-spacing: 0.03em;
-    font-size: 10px;
-    line-height: 1.4;
+  .outline {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--color-bone);
   }
 
-  .caps-xs {
-    text-transform: uppercase;
+  .serif {
+    font-family: var(--font-serif);
     font-weight: 400;
-    letter-spacing: 0.04em;
-    font-size: 9px;
-    line-height: 1.4;
   }
 
-  /* Underline that sits just below the baseline. */
+  /* Small print: credits, years, roles. Sentence case, never tracked out. */
+  .meta {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--color-dust);
+  }
+
+  .new-mark {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1;
+    padding: 3px 6px 2px;
+    background: var(--color-copper);
+    color: var(--color-night);
+  }
+
+  /* Old names, still used by the project page's pieces. */
+  .caps-xs,
+  .caps {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.5;
+  }
   .u {
     border-bottom: 1px solid currentColor;
     padding-bottom: 2px;
   }
 
   /* -----------------------------
-     The mosaic
-
-     A centred rectangle, not a full-bleed spread. The frame caps the
-     width and centres it so the block sits in the page with air on
-     both sides; the columns inside are packed in JS (see
-     components/Mosaic.tsx) so they end level and the block reads as a
-     rectangle rather than a stepped edge.
-
-     Gapless on purpose: the tiles butt against each other and against
-     the edges of the block. Any gutter here turns a wall into a
-     contact sheet, which is the thing this replaced.
+     Grain
   ------------------------------ */
 
-  /* One measure for the whole site. The mark, the filters, the wall and
-     every project page share it, so the nav lines up with the left edge
-     of the work instead of running to the viewport while the wall sits
-     centred. Change it here and the site moves together. */
-  .frame {
-    width: 100%;
-    max-width: 1280px;
-    margin-inline: auto;
-    padding-inline: 1.25rem;
+  .grain {
+    position: fixed;
+    inset: -60px;
+    z-index: 90;
+    pointer-events: none;
+    background-image: url("/grain.png");
+    background-size: 200px 200px;
+    opacity: 0.075;
+    mix-blend-mode: screen;
+    animation: grain 0.8s steps(5) infinite;
   }
 
-  @media (min-width: 640px) {
-    .frame {
-      padding-inline: 2rem;
-    }
-  }
-
-  .mosaic {
-    display: flex;
-    align-items: flex-start;
-    gap: 0;
-  }
-
-  .mosaic-col {
-    flex: 1 1 0;
-    /* Columns are equal width and must not stretch to fit their tallest
-       tile, or a wide piece would push its column out of proportion. */
-    min-width: 0;
-  }
-
-  .mosaic-col > * {
-    display: block;
+  @keyframes grain {
+    0% { transform: translate3d(0, 0, 0); }
+    20% { transform: translate3d(-37px, 23px, 0); }
+    40% { transform: translate3d(29px, -41px, 0); }
+    60% { transform: translate3d(-48px, -13px, 0); }
+    80% { transform: translate3d(41px, 37px, 0); }
+    100% { transform: translate3d(0, 0, 0); }
   }
 
   /* -----------------------------
-     Hover-dim index
-     Dim the set, undim the one under the cursor. Reads as focus
-     rather than as a highlight — no fills, no colour. Still used by
-     the lists on /me and /socials.
+     Nav
   ------------------------------ */
 
-  .row {
-    transition: opacity 220ms ease;
+  .nav {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 18px;
+    color: var(--color-bone);
+    pointer-events: none;
   }
 
-  @media (hover: hover) {
-    .index:hover .row {
-      opacity: 0.35;
-    }
-    .index:hover .row:hover {
-      opacity: 1;
-    }
+  .nav > * {
+    pointer-events: auto;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .row {
-      transition: none;
-    }
+  .nav-mark {
+    font-family: var(--font-display);
+    font-variation-settings: "opsz" 72;
+    font-weight: 900;
+    font-size: 28px;
+    line-height: 1;
+    letter-spacing: 0.01em;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: clamp(14px, 2.4vw, 32px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nav-link {
+    font-family: var(--font-display);
+    font-variation-settings: "opsz" 72;
+    font-weight: 700;
+    font-size: 18px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    transition: color 0.25s ease;
+  }
+
+  .nav-link:hover,
+  .nav-link[aria-current="page"] {
+    color: var(--color-copper);
+  }
+
+  /* -----------------------------
+     Footer
+  ------------------------------ */
+
+  .footer {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(96px, 14vw, 180px) 40px;
+    border-top: 1px solid var(--rule);
+    background: var(--color-ground);
+  }
+
+  .footer-email {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    font-size: clamp(34px, 8.4vw, 150px);
+    line-height: 0.86;
+    text-transform: lowercase;
+    overflow-wrap: anywhere;
+    transition: color 0.3s ease;
+  }
+
+  .footer-email:hover {
+    color: var(--color-copper);
+  }
+
+  .footer-row {
+    margin-top: clamp(40px, 6vw, 72px);
+  }
+
+  .footer-socials {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 40px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .footer-social {
+    display: inline-flex;
+    gap: 10px;
+    align-items: baseline;
+    min-height: 44px;
+    color: var(--color-bone);
+  }
+
+  .footer-social:hover {
+    color: var(--color-copper);
+  }
+
+  .footer-handle {
+    color: var(--color-dust);
+  }
+
+  .footer-base {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 72px;
+    font-size: 12px;
+    color: var(--color-dust);
+  }
+
+  .footer-scorpion {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 120px;
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grain {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
   }
 }

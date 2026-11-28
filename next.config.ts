@@ -57,11 +57,18 @@ const nextConfig: NextConfig = {
         destination: `/work/${project}`,
         permanent: true,
       })),
-      // Anything else that used to be a film detail page falls back to the
-      // video mosaic rather than 404ing.
-      { source: "/video/:slug", destination: "/video", permanent: true },
-      { source: "/about", destination: "/me", permanent: true },
-      { source: "/contact", destination: "/me", permanent: true },
+      // Anything else that used to be a film detail page lands on the work.
+      { source: "/video/:slug", destination: "/work", permanent: true },
+      // The desert rebuild folded the piece-by-piece pages into Work, the
+      // "me" page into the BTS journal, and contact into the footer that sits
+      // under every page. Old links still land somewhere that has what they
+      // pointed at.
+      { source: "/video", destination: "/work", permanent: true },
+      { source: "/photo", destination: "/work", permanent: true },
+      { source: "/me", destination: "/bts", permanent: true },
+      { source: "/about", destination: "/press", permanent: true },
+      { source: "/socials", destination: "/#contact", permanent: true },
+      { source: "/contact", destination: "/#contact", permanent: true },
     ];
   },
 };

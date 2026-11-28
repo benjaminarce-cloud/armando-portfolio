@@ -1,33 +1,59 @@
 import "./globals.css";
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Big_Shoulders, IBM_Plex_Mono, Instrument_Serif } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import SiteFooter from "@/components/SiteFooter";
+import Grain from "@/components/shell/Grain";
+import Nav from "@/components/shell/Nav";
+import SmoothScroll from "@/components/shell/SmoothScroll";
 
 /**
- * The reference face is Helvetica Neue, which every Mac already has. Inter is
- * loaded as the fallback for everything else — the closest grotesque on Google
- * Fonts, and near-indistinguishable at the sizes this site sets type. The
- * Didone that used to run here is gone.
+ * Big Shoulders is one variable family now, with an optical-size axis; at the
+ * top of that axis it is the condensed Display cut the design was drawn in.
+ * The opsz axis is loaded so .label can pin it there.
  */
-const sans = Inter({
+const shoulders = Big_Shoulders({
   subsets: ["latin"],
-  variable: "--font-sans",
+  axes: ["opsz"],
+  variable: "--font-shoulders",
+  display: "swap",
+});
+
+const instrument = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-instrument",
+  display: "swap",
+});
+
+const plex = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-plex",
   display: "swap",
 });
 
 export const metadata: Metadata = {
   title: "Mando — Armando Aguilar",
-  description:
-    "Armando Aguilar. Videographer, editor, photographer. San Diego.",
+  description: "Armando Aguilar. Videographer, editor, photographer. San Diego.",
 };
 
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
-      <body className={`${sans.variable} antialiased`}>
-        {children}
+    <html
+      lang="en"
+      className={`${shoulders.variable} ${instrument.variable} ${plex.variable}`}
+    >
+      <body>
+        <SmoothScroll>
+          <Nav />
+          <main>{children}</main>
+          <SiteFooter />
+        </SmoothScroll>
+        <Grain />
         <Analytics />
       </body>
     </html>
