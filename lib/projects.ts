@@ -92,7 +92,7 @@ export const projects: Project[] = [
     year: 2026,
     kind: "video",
     role: DIRECTOR,
-    cover: "maryland-pregame",
+    cover: "maryland-recap",
     media: video("maryland-pregame", "maryland-recap"),
   },
 
