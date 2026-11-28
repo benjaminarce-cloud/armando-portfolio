@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import Scorpions from "@/components/scorpions/Scorpions";
 import DuneLines from "@/components/shell/DuneLines";
 import { getLenis } from "@/components/shell/SmoothScroll";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
@@ -44,12 +45,7 @@ const useSeen = () =>
  * the page settles. Skip (or Esc) goes straight to the lift. Reduced motion
  * keeps the count and ends on a fade.
  */
-export default function Loader({
-  scorpions,
-}: {
-  /** Drawn behind the mark. Gets the current mode. */
-  scorpions?: (mode: "wander" | "scatter") => React.ReactNode;
-}) {
+export default function Loader() {
   const root = useRef<HTMLDivElement>(null);
   const count = useRef<HTMLSpanElement>(null);
   const mark = useRef<HTMLDivElement>(null);
@@ -161,11 +157,9 @@ export default function Loader({
     <div ref={root} className="loader" role="status" aria-label="Loading">
       <DuneLines className="loader-dunes" />
       <div className="loader-sun" aria-hidden="true" />
-      {scorpions ? (
-        <div className="loader-scorpions" aria-hidden="true">
-          {scorpions(stage === "loading" ? "wander" : "scatter")}
-        </div>
-      ) : null}
+      <div className="loader-scorpions" aria-hidden="true">
+        <Scorpions mode={stage === "loading" ? "wander" : "scatter"} count={4} scale={[90, 200]} />
+      </div>
 
       <div className="frame loader-top">
         <span className="loader-name">Armando Aguilar</span>

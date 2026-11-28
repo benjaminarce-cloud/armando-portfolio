@@ -6,6 +6,7 @@ import SiteFooter from "@/components/SiteFooter";
 import Grain from "@/components/shell/Grain";
 import Nav from "@/components/shell/Nav";
 import Loader from "@/components/intro/Loader";
+import Scorpions from "@/components/scorpions/Scorpions";
 import SmoothScroll from "@/components/shell/SmoothScroll";
 import TransitionProvider from "@/components/shell/Transition";
 import { INTRO_KEY } from "@/lib/intro";
@@ -68,7 +69,7 @@ export default function RootLayout({
           <TransitionProvider>
             <Nav />
             <main>{children}</main>
-            <SiteFooter />
+            <SiteFooter scorpion={<Scorpions mode="wander" count={1} scale={[64, 64]} seed={3} />} />
           </TransitionProvider>
         </SmoothScroll>
         <Grain />
