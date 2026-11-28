@@ -23,6 +23,8 @@ OLD="${SRC:-$ROOT/UPDATEDMANDOCONTENT}"
 NEW="${NEW_SRC:-$ROOT/NEWCONTENT}"
 NASCAR="${NASCAR_SRC:-$ROOT/NASCARCONTENT}"
 SEPT="${SEPT_SRC:-$ROOT/media/september-2026}"
+DEC="${DEC_SRC:-$ROOT/media/december-2026}"
+ABOUT="${ABOUT_SRC:-$ROOT/media/img/about}"
 OUT="${1:-$ROOT/build/media}"
 
 mkdir -p "$OUT"
@@ -101,6 +103,29 @@ FOLDERS=(
   "NASCAR::.::nascar"
   # 35mm, from practice — posted as "Tecs on Film".
   "SEPT::AUG 6::tecs"
+  # The December drop's "about me page, more BTS" folder: him on the job, for
+  # the BTS journal. The one HEIC in it is converted to a .jpg beside it first
+  # (sips -s format jpeg), since this only reads jpgs.
+  "DEC::ABOUT ME PAGE MORE BTS ETC::bts"
+)
+
+# Single frames from the old about page (media/img/about) that show him at
+# work. That folder is mostly family photographs from his childhood; those are
+# his to publish, not ours, so only the set, studio and arena frames are here.
+PICKS=(
+  "ABOUT::about-1.jpg::bts-about-1"     # crouched on the NBA logo, center court
+  "ABOUT::about-2.jpg::bts-about-2"     # studio, with a player on the riser
+  "ABOUT::about-3.jpg::bts-about-3"     # shooting a player in a #40 jersey
+  "ABOUT::about-20.jpg::bts-about-20"   # dark studio, a boxer on set
+  "ABOUT::about-21.jpg::bts-about-21"   # the cliffs, with a player
+  "ABOUT::about-23.jpg::bts-about-23"   # March Madness, the whole crew on the floor
+  "ABOUT::about-24.jpg::bts-about-24"   # the red tunnel, The Road Starts Here
+  "ABOUT::about-25.jpg::bts-about-25"   # night shoot, a player and camera
+  "ABOUT::about-28.jpg::bts-about-28"   # two operators courtside, black and white
+  "ABOUT::about-30.jpg::bts-about-30"   # a lit field at night
+  "ABOUT::about-31.jpg::bts-about-31"   # the lacrosse portrait
+  "ABOUT::about-33.jpg::bts-about-33"   # white backdrop, media day
+  "ABOUT::about-35.jpg::bts-about-35"   # white backdrop, the team
 )
 
 # Frames that are already on the site under a curated slug from the list
@@ -140,6 +165,21 @@ DUPLICATES=(
   # laid over it.
   "AUG 6/TECS.jpg"
 )
+
+# Suffixed files that are not grades. Two scans from different rolls can carry
+# the same lab number: 000000010033 in the December folder is the huddle, and
+# 000000010033-2 is a different frame — him in a studio — not a re-grade of it.
+DISTINCT=(
+  "ABOUT ME PAGE MORE BTS ETC/000000010033-2.jpg"
+)
+
+is_distinct() {
+  local rel="$1" entry
+  for entry in "${DISTINCT[@]}"; do
+    [[ "$entry" == "$rel" ]] && return 0
+  done
+  return 1
+}
 
 # Scans come back from the lab all landscape and carry no orientation tag, so
 # -auto-orient has nothing to go on. The portraits shot upright are turned by
@@ -207,7 +247,12 @@ resize() { # $1 = source file, $2 = slug, $3 = optional clockwise rotation
     "$OUT/$2.jpg"
 }
 
+# ONLY="bts" runs just the folders and picks whose prefix starts with it, and
+# skips the hand-picked list — for adding a drop without rebuilding the rest.
+only() { [[ -z "${ONLY:-}" || "$1" == "$ONLY"* ]]; }
+
 for entry in "${PHOTOS[@]}"; do
+  [[ -n "${ONLY:-}" ]] && break
   rel="${entry%%::*}"
   slug="${entry##*::}"
   in="$OLD/$rel"
@@ -231,8 +276,11 @@ for entry in "${FOLDERS[@]}"; do
     NEW) dir="$NEW/$folder" ;;
     NASCAR) dir="$NASCAR/$folder" ;;
     SEPT) dir="$SEPT/$folder" ;;
+    DEC) dir="$DEC/$folder" ;;
     *) echo "!! unknown root '$root' for $prefix" >&2; continue ;;
   esac
+
+  only "$prefix" || continue
 
   if [[ ! -d "$dir" ]]; then
     echo "!! missing folder: $folder" >&2
@@ -248,7 +296,8 @@ for entry in "${FOLDERS[@]}"; do
     base="${base%.*}"
 
     rel="$folder/$(basename "$file")"
-    if is_live "$rel" || is_duplicate "$rel" || is_alternate_grade "$dir" "$base"; then
+    if is_live "$rel" || is_duplicate "$rel" ||
+       { ! is_distinct "$rel" && is_alternate_grade "$dir" "$base"; }; then
       skipped=$((skipped + 1))
       continue
     fi
@@ -260,6 +309,28 @@ for entry in "${FOLDERS[@]}"; do
   done < <(find "$dir" -maxdepth 1 -iname '*.jpg' -print0 | sort -z)
 
   echo "==> $folder: $kept frames ($skipped skipped)"
+done
+
+for entry in "${PICKS[@]}"; do
+  root="${entry%%::*}"
+  slug="${entry##*::}"
+  rel="${entry#*::}"
+  rel="${rel%::*}"
+
+  case "$root" in
+    ABOUT) in="$ABOUT/$rel" ;;
+    *) echo "!! unknown root '$root' for $slug" >&2; continue ;;
+  esac
+
+  only "$slug" || continue
+
+  if [[ ! -f "$in" ]]; then
+    echo "!! missing: $rel" >&2
+    continue
+  fi
+
+  resize "$in" "$slug"
+  echo "==> $slug"
 done
 
 echo

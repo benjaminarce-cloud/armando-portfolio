@@ -34,6 +34,7 @@ NEW="${NEW_SRC:-$ROOT/NEWCONTENT}"
 SEPT="${SEPT_SRC:-$ROOT/media/september-2026}"
 OCT="${OCT_SRC:-$ROOT/media/october-2026}"
 NOV="${NOV_SRC:-$ROOT/media/november-2026}"
+DEC="${DEC_SRC:-$ROOT/media/december-2026}"
 
 mkdir -p "$OUT"
 
@@ -152,6 +153,24 @@ CLIPS=(
   "NOV::HERO40SEC43.mov::cash-app-bait-house"
   "NOV::GAME1PRE.mov::pregame-game-one"
   "NOV::PREEECOOLLLL.mov::pregame-bill-walton"
+
+  # --- December drop ----------------------------------------------------
+  # The Players Era trip and four pregames, plus the Complex cut for Cash App.
+  # GAME1PRE.mov came again in this drop byte-for-byte, so it is not listed
+  # twice. "workkk" is the Players Era piece itself: arena, locker room, games.
+  # BTSCHILL (his own ComplexCon trip) and the Nov 17 studio video are behind-
+  # the-scenes footage — they run in the journal, not on Work.
+  "DEC::MARYLANDPRE.mov::maryland-pregame"
+  "DEC::SDSUMARYLANDRECAP2.mov::maryland-recap"
+  "DEC::PERSONALPLAYERSERATEASE.mov::players-era-teaser"
+  "DEC::workkk.mov::players-era"
+  "DEC::PRENMSTATE.mov::nm-state-pregame"
+  "DEC::PRELONGBEACH.mov::long-beach-pregame"
+  "DEC::2_Gladden_.mov::gladden"
+  "DEC::CINEUSC.mov::usc-cine"
+  "DEC::complexdeliverable.mov::complex-deliverable"
+  "DEC::BTSCHILL.mov::bts-chill"
+  "DEC::Video Nov 17 2026, 10 35 25 AM.mov::studio-day"
 )
 
 # Long edge cap for the film, and for the hover preview.
@@ -189,6 +208,9 @@ CROPS=(
   # Pillarboxed to 2268 wide inside 4:3. The nearest shape the grid lays out
   # is square, which costs 54px a side.
   "practice-new-person::crop=2160:2160:360:0"
+  # Letterboxed to 2880x1776 inside 4:3. Cut to 16:9, which costs 78px top
+  # and bottom of picture, so it lays out as the wide shape it is.
+  "maryland-recap::crop=2880:1620:0:270"
 )
 
 crop_for() {
@@ -230,6 +252,7 @@ for entry in "${CLIPS[@]}"; do
     SEPT) in="$SEPT/$rel" ;;
     OCT) in="$OCT/$rel" ;;
     NOV) in="$NOV/$rel" ;;
+    DEC) in="$DEC/$rel" ;;
     ROOT) in="$ROOT/$rel" ;;
     *) echo "!! unknown root '$root' for $slug" >&2; continue ;;
   esac

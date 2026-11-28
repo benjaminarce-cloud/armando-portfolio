@@ -81,6 +81,99 @@ export const projects: Project[] = [
   // What follows is strongest first: the pieces that stop you, then the shoots
   // with depth behind them, then the quieter one-offs, then the studies.
 
+  // The December drop: the Players Era trip, four pregames and a game cine
+  // for Aztec basketball, and the Complex cut that joins the Cash App shoot.
+  {
+    slug: "maryland",
+    title: "Maryland",
+    client: "sdsu-basketball",
+    drop: "2026-12",
+    subject: "Aztec Basketball — Pregame and Recap",
+    year: 2026,
+    kind: "video",
+    role: DIRECTOR,
+    cover: "maryland-pregame",
+    media: video("maryland-pregame", "maryland-recap"),
+  },
+
+  {
+    slug: "players-era",
+    title: "Players Era",
+    client: "sdsu-basketball",
+    drop: "2026-12",
+    subject: "Aztec Basketball",
+    year: 2026,
+    kind: "video",
+    role: DIRECTOR,
+    cover: "players-era-teaser",
+    media: video("players-era-teaser", "players-era"),
+  },
+
+  {
+    slug: "cash-app",
+    title: "Cash App",
+    client: "cash-app",
+    drop: "2026-12",
+    subject: "Lightning Lake Bait House — Los Angeles",
+    year: 2026,
+    kind: "video",
+    role: DIRECTOR,
+    cover: "cash-app-bait-house",
+    media: video("cash-app-bait-house", "complex-deliverable"),
+  },
+
+  {
+    slug: "usc",
+    title: "USC",
+    client: "sdsu-basketball",
+    drop: "2026-12",
+    subject: "Aztec Basketball — Game Cine",
+    year: 2026,
+    kind: "video",
+    role: DIRECTOR,
+    cover: "usc-cine",
+    media: video("usc-cine"),
+  },
+
+  {
+    slug: "gladden",
+    title: "Gladden",
+    client: "sdsu-basketball",
+    drop: "2026-12",
+    subject: "Aztec Basketball",
+    year: 2026,
+    kind: "video",
+    role: DIRECTOR,
+    cover: "gladden",
+    media: video("gladden"),
+  },
+
+  {
+    slug: "nm-state",
+    title: "New Mexico State",
+    client: "sdsu-basketball",
+    drop: "2026-12",
+    subject: "Aztec Basketball — Pregame",
+    year: 2026,
+    kind: "video",
+    role: DIRECTOR,
+    cover: "nm-state-pregame",
+    media: video("nm-state-pregame"),
+  },
+
+  {
+    slug: "long-beach",
+    title: "Long Beach",
+    client: "sdsu-basketball",
+    drop: "2026-12",
+    subject: "Aztec Basketball — Pregame",
+    year: 2026,
+    kind: "video",
+    role: DIRECTOR,
+    cover: "long-beach-pregame",
+    media: video("long-beach-pregame"),
+  },
+
   // The November drop.
   {
     slug: "kendra-scott",
@@ -93,19 +186,6 @@ export const projects: Project[] = [
     role: DIRECTOR,
     cover: "kendra-scott-gameday",
     media: video("kendra-scott-gameday"),
-  },
-
-  {
-    slug: "cash-app",
-    title: "Cash App",
-    client: "cash-app",
-    drop: "2026-11",
-    subject: "Lightning Lake Bait House — Los Angeles",
-    year: 2026,
-    kind: "video",
-    role: DIRECTOR,
-    cover: "cash-app-bait-house",
-    media: video("cash-app-bait-house"),
   },
 
   {

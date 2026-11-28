@@ -106,6 +106,21 @@ export const clips: Clip[] = [
   clip("soccer-media-day", "Media Day", "4:3"),
 
   // November drop
+  // December drop. The Maryland recap ships letterboxed and is cut back to
+  // 16:9 in transcode.sh; the rest are delivered at the shape declared.
+  clip("maryland-pregame", "Pregame", "4:3"),
+  clip("maryland-recap", "Recap", "16:9"),
+  clip("players-era-teaser", "Teaser", "4:3"),
+  clip("players-era", "Players Era", "4:3"),
+  clip("usc-cine", "Game Cine", "9:16"),
+  clip("gladden", "Gladden", "4:3"),
+  clip("nm-state-pregame", "Pregame", "4:3"),
+  clip("long-beach-pregame", "Pregame", "4:3"),
+  clip("complex-deliverable", "Complex", "4:3"),
+  // Behind the scenes, for the journal on /bts. Not projects.
+  clip("bts-chill", "ComplexCon, on the road", "4:3"),
+  clip("studio-day", "Studio day, Nov 17", "4:3"),
+
   clip("kendra-scott-gameday", "Gameday", "9:16"),
   clip("cash-app-bait-house", "Lightning Lake Bait House", "4:3"),
   clip("pregame-game-one", "Pregame", "4:3"),

@@ -43,7 +43,9 @@ describe("clients", () => {
 });
 
 describe("drops", () => {
-  it.todo("names the December drop as the newest");
+  it("names the December drop as the newest", () => {
+    expect(NEWEST_DROP).toBe("2026-12");
+  });
 
   it("marks as new only the projects from the newest drop", () => {
     for (const p of projects) {
