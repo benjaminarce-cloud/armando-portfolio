@@ -111,6 +111,22 @@ export class Scorpion {
     });
   }
 
+  /** A soft pool of shade under the body, offset as if lit from above. */
+  drawShadow(g: CanvasRenderingContext2D) {
+    const L = this.length;
+    const c = this.world(0.05, 0);
+    const x = c.x + L * 0.04;
+    const y = c.y + L * 0.08;
+    const r = L * 0.42;
+    const shade = g.createRadialGradient(x, y, 0, x, y, r);
+    shade.addColorStop(0, "rgba(0, 0, 0, 0.42)");
+    shade.addColorStop(1, "rgba(0, 0, 0, 0)");
+    g.fillStyle = shade;
+    g.beginPath();
+    g.arc(x, y, r, 0, Math.PI * 2);
+    g.fill();
+  }
+
   draw(g: CanvasRenderingContext2D, time: number) {
     const L = this.length;
     const t = time + this.phase;

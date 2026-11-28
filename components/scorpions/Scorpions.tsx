@@ -13,7 +13,9 @@ import type { V } from "@/lib/scorpion/ik";
  * can replace it without touching the loader or the footer.
  *
  * One canvas for all of them, scaled for the screen's pixel density (capped at
- * 2x), driven from GSAP's ticker so it shares a clock with the scroll. It
+ * 1.5x), driven from GSAP's ticker so it shares a clock with the scroll. Their
+ * shadows are one soft gradient each, not a canvas blur: a blurred shadow on
+ * every stroke cost 40ms a frame and halved the frame rate. It
  * stops drawing while off screen. Reduced motion gets one still frame, and a
  * scatter that is over at once.
  */
@@ -57,7 +59,7 @@ export default function Scorpions({
     let dpr = 1;
     const resize = () => {
       const r = el.getBoundingClientRect();
-      dpr = Math.min(2, window.devicePixelRatio || 1);
+      dpr = Math.min(1.5, window.devicePixelRatio || 1);
       w = r.width;
       h = r.height;
       el.width = Math.round(w * dpr);
@@ -88,9 +90,7 @@ export default function Scorpions({
     const paint = (time: number) => {
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, w, h);
-      g.shadowColor = "rgba(0, 0, 0, 0.5)";
-      g.shadowBlur = 10;
-      g.shadowOffsetY = 6;
+      for (const sc of pack) if (!sc.body.gone) sc.drawShadow(g);
       for (const sc of pack) if (!sc.body.gone) sc.draw(g, time);
     };
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import HeatHaze from "@/components/intro/HeatHaze";
 import Scorpions from "@/components/scorpions/Scorpions";
 import DuneLines from "@/components/shell/DuneLines";
 import { getLenis } from "@/components/shell/SmoothScroll";
@@ -155,6 +156,7 @@ export default function Loader() {
 
   return (
     <div ref={root} className="loader" role="status" aria-label="Loading">
+      <HeatHaze />
       <DuneLines className="loader-dunes" />
       <div className="loader-sun" aria-hidden="true" />
       <div className="loader-scorpions" aria-hidden="true">
