@@ -120,7 +120,7 @@ function Piece({
         >
           <FilmPlayer src={src} poster={poster} autoStart={false} />
         </div>
-        <figcaption className="caps-xs mt-2 text-[color:var(--muted)]">
+        <figcaption className="meta mt-2">
           {clip.title}
         </figcaption>
       </figure>

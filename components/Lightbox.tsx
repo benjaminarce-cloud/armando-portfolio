@@ -1,8 +1,25 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect } from "react";
-import { type MosaicItem } from "@/lib/projects";
+import { useCallback, useEffect, useRef } from "react";
+import { getLenis } from "@/components/shell/SmoothScroll";
+
+/** One piece the lightbox can open. */
+export type LightboxItem = {
+  /** Unique within a list; React key and nothing else. */
+  key: string;
+  title: string;
+  subject?: string;
+  /** The group it belongs to. Lets the lightbox offer its siblings. */
+  project?: string;
+  poster: string;
+  full: {
+    kind: "video" | "photo";
+    /** The film, or the still at a size worth looking at. */
+    src: string;
+    poster: string;
+  };
+};
 
 /**
  * One piece, opened in place.
@@ -13,8 +30,12 @@ import { type MosaicItem } from "@/lib/projects";
  * the frame you clicked, at size, over the page — and a way through to the
  * shoot for anyone who wants it.
  *
- * White rather than the usual black scrim, because the site is white and a
- * black overlay would be the one dark surface on it.
+ * It covers the page in the page's own ground rather than a black scrim, so it
+ * reads as the journal turned to one print rather than as a player.
+ *
+ * Focus moves into it on open and back to whatever opened it on close, and
+ * smooth scrolling is paused underneath so the wheel cannot move the page
+ * behind the overlay.
  */
 export default function Lightbox({
   items,
@@ -22,7 +43,7 @@ export default function Lightbox({
   onClose,
   onMove,
 }: {
-  items: MosaicItem[];
+  items: LightboxItem[];
   index: number;
   onClose: () => void;
   onMove: (next: number) => void;
@@ -60,19 +81,29 @@ export default function Lightbox({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose, prev, next]);
 
-  // The page behind must not scroll under the overlay.
+  // The page behind must not scroll under the overlay, and focus goes back to
+  // whatever opened it.
+  const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
     const { overflow } = document.body.style;
     document.body.style.overflow = "hidden";
+    getLenis()?.stop();
+    closeRef.current?.focus();
     return () => {
       document.body.style.overflow = overflow;
+      getLenis()?.start();
+      // Safari never focuses a button on click, so the opener can be <body>;
+      // a caller that knows better (the journal) puts focus back itself.
+      if (opener && opener !== document.body && opener.isConnected) opener.focus();
     };
   }, []);
 
-  if (!item?.full) return null;
+  if (!item) return null;
 
   return (
     <div
+      data-lenis-prevent
       role="dialog"
       aria-modal="true"
       aria-label={item.title}
@@ -93,6 +124,7 @@ export default function Lightbox({
             {index + 1} / {items.length}
           </span>
           <button
+            ref={closeRef}
             type="button"
             onClick={onClose}
             aria-label="Close"
@@ -180,14 +212,14 @@ export default function Lightbox({
           onClick={prev}
           className="caps text-[color:var(--muted)] transition-colors hover:text-[color:var(--fg)]"
         >
-          &larr; Prev
+          Previous
         </button>
         <button
           type="button"
           onClick={next}
           className="caps text-[color:var(--muted)] transition-colors hover:text-[color:var(--fg)]"
         >
-          Next &rarr;
+          Next
         </button>
       </div>
     </div>

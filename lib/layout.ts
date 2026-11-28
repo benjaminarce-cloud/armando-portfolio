@@ -47,3 +47,39 @@ export function placements(shapes: Shape[], seed: number): Placement[] {
     return { col: `${start} / span ${span}`, offset };
   });
 }
+
+/* ---------------------------------------------------------------------- *
+ * The BTS journal
+ *
+ * Prints laid on a table rather than a grid: each frame takes the columns its
+ * size asks for, starts a column or two in from where the last one ended, and
+ * wraps to a new row when it would run off the edge. Each is pushed up or down
+ * a little and tilted by under two degrees. Deterministic per chapter, like
+ * Work, so the page is the same every visit.
+ * ---------------------------------------------------------------------- */
+
+export type JournalSize = "s" | "m" | "l";
+export type JournalPlacement = { col: string; offset: number; rotate: number };
+
+const JOURNAL_SPAN: Record<JournalSize, number[]> = { s: [3], m: [4, 5], l: [7, 6] };
+const JOURNAL_GAP = [0, 1, 2, 1, 0, 2];
+const JOURNAL_OFFSET = [0, 60, -40, 90, 20, -20, 120, 40];
+const JOURNAL_TILT = [-1.5, 1, -2, 2, 0.5, -1, 1.5, -0.5];
+
+export function journalPlacements(sizes: JournalSize[], seed: number): JournalPlacement[] {
+  let cursor = 1 + pick(JOURNAL_GAP, seed);
+
+  return sizes.map((size, i) => {
+    const span = pick(JOURNAL_SPAN[size], i + seed);
+    let start = cursor;
+    if (start + span > 13) {
+      start = 1 + pick(JOURNAL_GAP, i + seed + 1);
+    }
+    cursor = start + span + pick(JOURNAL_GAP, i * 2 + seed);
+    return {
+      col: `${start} / span ${span}`,
+      offset: pick(JOURNAL_OFFSET, i + seed),
+      rotate: pick(JOURNAL_TILT, i * 3 + seed),
+    };
+  });
+}

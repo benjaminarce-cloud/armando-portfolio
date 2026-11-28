@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chapterLayout, placements, shapeOf, type Shape } from "@/lib/layout";
+import { chapterLayout, journalPlacements, placements, shapeOf, type Shape } from "@/lib/layout";
 
 const span = (col: string) => {
   const [start, n] = col.split("/").map((s) => parseInt(s.replace("span", ""), 10));
@@ -65,5 +65,40 @@ describe("placements", () => {
 
   it("gives different chapters different arrangements", () => {
     expect(placements(mixed, 0)[0]).not.toEqual(placements(mixed, 1)[0]);
+  });
+});
+
+describe("journalPlacements", () => {
+  const sizes = ["l", "m", "s", "s", "m", "l", "s", "m", "s", "s", "l", "m"] as const;
+
+  it("places every frame inside the twelve columns", () => {
+    for (let seed = 0; seed < 8; seed++) {
+      const out = journalPlacements([...sizes], seed);
+      expect(out).toHaveLength(sizes.length);
+      for (const p of out) {
+        const { start, end } = span(p.col);
+        expect(start).toBeGreaterThanOrEqual(1);
+        expect(end).toBeLessThanOrEqual(13);
+      }
+    }
+  });
+
+  it("sizes a frame by its size: small three columns, medium four or five, large six or seven", () => {
+    journalPlacements([...sizes], 0).forEach((p, i) => {
+      const { n } = span(p.col);
+      if (sizes[i] === "s") expect(n).toBe(3);
+      if (sizes[i] === "m") expect([4, 5]).toContain(n);
+      if (sizes[i] === "l") expect([6, 7]).toContain(n);
+    });
+  });
+
+  it("tilts each print by no more than two degrees", () => {
+    for (const p of journalPlacements([...sizes], 3)) {
+      expect(Math.abs(p.rotate)).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it("is the same every time for the same seed", () => {
+    expect(journalPlacements([...sizes], 5)).toEqual(journalPlacements([...sizes], 5));
   });
 });

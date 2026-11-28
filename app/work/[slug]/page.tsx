@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breakdown from "@/components/Breakdown";
+import SplitLabel from "@/components/work/SplitLabel";
+import { clientById, isNew } from "@/lib/clients";
 import { projects, projectBySlug } from "@/lib/projects";
 
 export function generateStaticParams() {
@@ -20,10 +22,11 @@ export async function generateMetadata({
 /**
  * One shoot, whole.
  *
- * The masthead is the only text: what it was, who it was, the year, and what he
- * did on it. Then the work, and a way back. There is no next/previous — the
- * mosaic is the way around this site, and a rail of links at the bottom of a
- * forty-frame gallery would be pretending otherwise.
+ * The masthead says who it was for, what it was, and what he did on it, with
+ * the title set the size of the labels on Work. Then the work, and the way
+ * back to its client's chapter. There is no next/previous: Work is the way
+ * around the site, and a rail at the foot of a forty-frame gallery would be
+ * pretending otherwise.
  */
 export default async function ProjectPage({
   params,
@@ -34,88 +37,57 @@ export default async function ProjectPage({
   const project = projectBySlug(slug);
   if (!project) notFound();
 
+  const client = clientById(project.client);
   const counts = project.media.reduce(
     (acc, m) => ({ ...acc, [m.kind]: acc[m.kind] + 1 }),
     { video: 0, photo: 0 }
   );
-
   const slate = [
-    counts.video > 0 ? `${counts.video} ${counts.video === 1 ? "Film" : "Films"}` : null,
-    counts.photo > 0 ? `${counts.photo} ${counts.photo === 1 ? "Frame" : "Frames"}` : null,
+    counts.video > 0 ? `${counts.video} ${counts.video === 1 ? "film" : "films"}` : null,
+    counts.photo > 0 ? `${counts.photo} ${counts.photo === 1 ? "frame" : "frames"}` : null,
   ]
     .filter(Boolean)
-    .join(" · ");
+    .join(", ");
+  const notes = project.note ? (Array.isArray(project.note) ? project.note : [project.note]) : [];
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <div className="frame flex-1 pt-32 lg:pt-40">
-        <div className="border-b border-[color:var(--rule)] pb-5">
-          <div className="flex items-end justify-between gap-6">
-            <div className="min-w-0">
-              {project.subject ? (
-                <p className="caps-xs text-[color:var(--muted)]">
-                  {project.subject}
-                </p>
-              ) : null}
-              <h1 className="display mt-2 text-[clamp(28px,5.5vw,68px)]">
-                {project.title}
-              </h1>
-            </div>
-            <p className="caps-xs shrink-0 pb-1 tabular-nums text-[color:var(--muted)]">
-              {project.year}
-            </p>
-          </div>
-
-          <div className="mt-5 flex flex-wrap items-baseline gap-x-6 gap-y-1">
-            <p className="caps-xs text-[color:var(--muted)]">{project.role}</p>
-            <p className="caps-xs ml-auto text-[color:var(--muted)]">{slate}</p>
-          </div>
-
-          {/* Copy written in beats keeps them, rather than being run together
-              into one block. */}
-          {project.note
-            ? (Array.isArray(project.note) ? project.note : [project.note]).map(
-                (para, i) => (
-                  <p
-                    key={i}
-                    className={`max-w-2xl text-[13px] leading-[1.65] ${
-                      i === 0 ? "mt-6" : "mt-4"
-                    }`}
-                  >
-                    {para}
-                  </p>
-                )
-              )
-            : null}
-
-          {/* Where the finished piece lives, for the ones that are published
-              somewhere in full. The site shows the trailer; this is the film. */}
-          {project.link ? (
-            <a
-              href={project.link.href}
-              target="_blank"
-              rel="noreferrer"
-              className="caps u mt-6 inline-block transition-opacity hover:opacity-55"
-            >
-              {project.link.label} &rarr;
-            </a>
-          ) : null}
+    <article className="project">
+      <header className="frame project-head">
+        <Link href={`/work#${client.id}`} className="project-client">
+          {client.label}
+        </Link>
+        <SplitLabel as="h1" text={project.title} className="project-title" />
+        <div className="project-credit">
+          {project.subject ? <p className="serif project-subject">{project.subject}</p> : null}
+          <p className="meta">
+            {project.role}, {project.year}
+            {slate ? ` — ${slate}` : ""}
+            {isNew(project) ? <span className="new-mark project-new">New</span> : null}
+          </p>
         </div>
 
-        <div className="mt-8 lg:mt-12">
-          <Breakdown project={project} />
-        </div>
+        {notes.map((para, i) => (
+          <p key={i} className="project-note">
+            {para}
+          </p>
+        ))}
 
-        <div className="mt-14 border-t border-[color:var(--rule)] pt-5">
-          <Link
-            href="/"
-            className="caps text-[color:var(--muted)] transition-colors hover:text-[color:var(--fg)]"
-          >
-            &larr; Index
-          </Link>
-        </div>
+        {project.link ? (
+          <a href={project.link.href} target="_blank" rel="noreferrer" className="text-link project-link">
+            {project.link.label}
+          </a>
+        ) : null}
+      </header>
+
+      <div className="frame project-work">
+        <Breakdown project={project} />
       </div>
 
-    </div>
+      <div className="frame project-back">
+        <Link href={`/work#${client.id}`} className="text-link">
+          More for {client.label}
+        </Link>
+      </div>
+    </article>
   );
 }
