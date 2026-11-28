@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shell/TransitionLink";
 import { notFound } from "next/navigation";
 import Breakdown from "@/components/Breakdown";
 import SplitLabel from "@/components/work/SplitLabel";

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/shell/TransitionLink";
 import ClientList, { type ClientListItem } from "@/components/home/ClientList";
 import Hero from "@/components/home/Hero";
 import Ticker from "@/components/home/Ticker";

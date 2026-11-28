@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shell/TransitionLink";
 import TilePreview from "@/components/TilePreview";
 import { shapeOf } from "@/lib/layout";
 import { TILE_RATIO_CLASS } from "@/lib/projects";

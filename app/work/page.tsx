@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shell/TransitionLink";
 import ClientChapter from "@/components/work/ClientChapter";
 import SplitLabel from "@/components/work/SplitLabel";
 import { chapters } from "@/lib/work";

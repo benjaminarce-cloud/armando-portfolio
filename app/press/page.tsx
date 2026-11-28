@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shell/TransitionLink";
 import Clipping from "@/components/press/Clipping";
 import DuneLines from "@/components/shell/DuneLines";
 import SplitLabel from "@/components/work/SplitLabel";

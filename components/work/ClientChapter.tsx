@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/shell/TransitionLink";
 import SplitLabel from "@/components/work/SplitLabel";
 import WorkTile from "@/components/work/WorkTile";
 import { chapterLayout, placements, shapeOf } from "@/lib/layout";

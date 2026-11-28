@@ -6,6 +6,7 @@ import SiteFooter from "@/components/SiteFooter";
 import Grain from "@/components/shell/Grain";
 import Nav from "@/components/shell/Nav";
 import SmoothScroll from "@/components/shell/SmoothScroll";
+import TransitionProvider from "@/components/shell/Transition";
 
 /**
  * Big Shoulders is one variable family now, with an optical-size axis; at the
@@ -49,9 +50,11 @@ export default function RootLayout({
     >
       <body>
         <SmoothScroll>
-          <Nav />
-          <main>{children}</main>
-          <SiteFooter />
+          <TransitionProvider>
+            <Nav />
+            <main>{children}</main>
+            <SiteFooter />
+          </TransitionProvider>
         </SmoothScroll>
         <Grain />
         <Analytics />
