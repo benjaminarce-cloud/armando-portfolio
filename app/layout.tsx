@@ -5,8 +5,17 @@ import { Analytics } from "@vercel/analytics/next";
 import SiteFooter from "@/components/SiteFooter";
 import Grain from "@/components/shell/Grain";
 import Nav from "@/components/shell/Nav";
+import Loader from "@/components/intro/Loader";
 import SmoothScroll from "@/components/shell/SmoothScroll";
 import TransitionProvider from "@/components/shell/Transition";
+import { INTRO_KEY } from "@/lib/intro";
+
+/**
+ * Runs before first paint. If the opener has already played this visit, mark
+ * the document so CSS hides the loader before it can flash. Storage can throw
+ * in private modes; then the opener simply plays.
+ */
+const INTRO_GATE = `try{if(sessionStorage.getItem(${JSON.stringify(INTRO_KEY)}))document.documentElement.dataset.intro="seen"}catch(e){}`;
 
 /**
  * Big Shoulders is one variable family now, with an optical-size axis; at the
@@ -47,9 +56,15 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${shoulders.variable} ${instrument.variable} ${plex.variable}`}
+      // The intro gate writes data-intro before React hydrates.
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: INTRO_GATE }} />
+      </head>
       <body>
         <SmoothScroll>
+          <Loader />
           <TransitionProvider>
             <Nav />
             <main>{children}</main>
