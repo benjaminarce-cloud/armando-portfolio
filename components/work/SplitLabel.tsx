@@ -74,7 +74,7 @@ export default function SplitLabel({
   );
 
   return (
-    <Tag ref={ref} className={`label ${outline ? "outline" : ""} ${className}`}>
+    <Tag ref={ref} className={`label ${outline ? "hollow" : ""} ${className}`}>
       {text}
     </Tag>
   );
