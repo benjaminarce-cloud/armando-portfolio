@@ -7,7 +7,7 @@ import { wipeTarget } from "@/lib/wipe";
 type Props = React.ComponentProps<typeof Link>;
 
 /**
- * A Link that leaves with the dune wipe.
+ * A Link that leaves with the page fade.
  *
  * Anything a person means as "open this somewhere else" — a modifier key, a
  * middle click — and anything that isn't a move to another page of this site

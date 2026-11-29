@@ -322,20 +322,6 @@
     }
   }
 
-  /* -----------------------------
-     Page transition: a black panel
-  ------------------------------ */
-
-  .wipe {
-    position: fixed;
-    inset: 0;
-    z-index: 80;
-    background: var(--color-ink);
-    pointer-events: none;
-    visibility: hidden;
-    opacity: 0;
-    transform: translateY(100%);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

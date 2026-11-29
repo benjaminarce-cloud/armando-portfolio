@@ -3,40 +3,40 @@
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import { getLenis } from "@/components/shell/SmoothScroll";
-import { gsap, prefersReducedMotion, ScrollTrigger } from "@/lib/gsap";
+import { gsap, prefersReducedMotion, ScrollTrigger, SplitText } from "@/lib/gsap";
 import { nextWipePhase, popCovers, type WipeEvent, type WipePhase } from "@/lib/wipe";
 
 const TransitionContext = createContext<{ go: (href: string) => void }>({ go: () => {} });
 
-/** Navigate with the panel wipe. */
+/** Navigate with the page fade. */
 export const useTransitionRouter = () => useContext(TransitionContext);
 
-// The panel's vertical position, as a share of its own height, for each
-// state: waiting below the screen, covering it, gone off the top.
-const BELOW = 100;
-const COVERING = 0;
-const ABOVE = -100;
-const SWEEP = 0.5;
+/** What leaves and arrives: the page and its foot. The nav never moves. */
+const PAGE = ["main", ".footer"];
+const OUT = 0.28;
+const IN = 0.7;
+
+const page = () => PAGE.map((s) => document.querySelector<HTMLElement>(s)).filter((el) => el !== null);
 
 /**
- * The page-to-page transition: a black panel rises over the page, the route
- * changes behind it, and it carries on up and away.
+ * The page-to-page transition. The nav stays exactly where it is — it is the
+ * frame, and a frame that blinks reads as a fault — while the page under it
+ * fades out, the route changes, and the new page fades up with a short rise,
+ * its big title coming up letter by letter out of its own line.
  *
- * The overlay lives in the root layout, so it survives the route change it is
- * covering. Scroll is reset under it (smooth scroll included) — except on back
- * and forward, which keep the position the browser restores — and every
- * ScrollTrigger is re-measured against the new page before the panel leaves, so
- * the pinned labels never measure a page that has gone. A link to an anchor on
+ * Scroll is reset while the page is hidden (smooth scroll included) — except
+ * on back and forward, which keep the position the browser restores — and
+ * every ScrollTrigger is re-measured against the new page before it shows, so
+ * the pinned reel never measures a page that has gone. A link to an anchor on
  * another page lands on the anchor, not the top.
  *
- * Reduced motion gets a 150ms fade instead of the sweep. If a route somehow
- * never changes after the cover (a cancelled navigation), the panel leaves
- * anyway after a second rather than sitting over the page.
+ * Reduced motion gets a 150ms cross-fade with no movement. If a route somehow
+ * never changes after the fade-out (a cancelled navigation), the page comes
+ * back anyway after a second rather than staying blank.
  */
 export default function TransitionProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const overlay = useRef<HTMLDivElement>(null);
   const phase = useRef<WipePhase>("idle");
   const hash = useRef<string>("");
   const fallback = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -52,8 +52,6 @@ export default function TransitionProvider({ children }: { children: React.React
   };
 
   const uncover = useCallback(() => {
-    const el = overlay.current;
-    if (!el) return;
     if (fallback.current) clearTimeout(fallback.current);
 
     const lenis = getLenis();
@@ -69,38 +67,55 @@ export default function TransitionProvider({ children }: { children: React.React
     ScrollTrigger.refresh();
     lenis?.start();
 
-    const sweepOff = () => {
+    const reveal = () => {
       // A link clicked while this page was settling has already started the
-      // next cover; sweeping off now would kill it mid-way.
+      // next fade-out; revealing now would fight it.
       if (phase.current !== "uncovering") return;
-      gsap.killTweensOf(el);
-      const done = () => {
-        send("uncovered");
-        gsap.set(el, { yPercent: BELOW, autoAlpha: 0 });
-      };
+      const els = page();
+      gsap.killTweensOf(els);
+      const done = () => send("uncovered");
       if (prefersReducedMotion()) {
-        gsap.to(el, { autoAlpha: 0, duration: 0.15, onComplete: done });
-      } else {
-        gsap.to(el, { yPercent: ABOVE, duration: SWEEP, ease: "power3.inOut", onComplete: done });
+        gsap.to(els, { autoAlpha: 1, duration: 0.15, clearProps: "opacity,visibility", onComplete: done });
+        return;
+      }
+      gsap.fromTo(
+        els,
+        { autoAlpha: 0, y: 24 },
+        { autoAlpha: 1, y: 0, duration: IN, ease: "power3.out", clearProps: "opacity,visibility,transform", onComplete: done }
+      );
+      const title = document.querySelector<HTMLElement>("main .page-title");
+      if (title) {
+        SplitText.create(title, {
+          type: "chars",
+          mask: "chars",
+          onSplit: (self) =>
+            gsap.from(self.chars, {
+              yPercent: 105,
+              duration: 0.9,
+              ease: "power4.out",
+              stagger: 0.04,
+              onComplete: () => self.revert(),
+            }),
+        });
       }
     };
 
     if (restore || !target) {
-      sweepOff();
+      reveal();
       return;
     }
 
     // An anchor on the new page. For the first few frames after the route
-    // commits, ScrollTrigger is still re-measuring — pins and split labels are
-    // briefly reverted and the page is shorter — so a single jump lands short.
-    // Keep the panel down and re-aim each frame until the anchor holds still at
-    // the top, then sweep off; any correction happens under the cover.
+    // commits, ScrollTrigger is still re-measuring — the pinned reel's spacer
+    // is briefly missing and the page is shorter — so a single jump lands
+    // short. Keep the page hidden and re-aim each frame until the anchor holds
+    // still at the top, then reveal; any correction happens out of sight.
     let frames = 0;
     let steady = 0;
     const aim = () => {
       if (phase.current !== "uncovering") return;
       const anchor = document.querySelector<HTMLElement>(target);
-      if (!anchor) return sweepOff();
+      if (!anchor) return reveal();
       const off = anchor.getBoundingClientRect().top - 96;
       if (Math.abs(off) > 2) {
         steady = 0;
@@ -112,7 +127,7 @@ export default function TransitionProvider({ children }: { children: React.React
         steady += 1;
       }
       frames += 1;
-      if (steady >= 3 || frames > 60) sweepOff();
+      if (steady >= 3 || frames > 60) reveal();
       else requestAnimationFrame(aim);
     };
     requestAnimationFrame(aim);
@@ -120,18 +135,14 @@ export default function TransitionProvider({ children }: { children: React.React
 
   const go = useCallback(
     (href: string) => {
-      const el = overlay.current;
-      if (!el) {
-        router.push(href);
-        return;
-      }
       const before = phase.current;
       if (send("click") !== "covering" || before === "covering") return;
 
       const at = href.indexOf("#");
       hash.current = at >= 0 ? href.slice(at) : "";
       getLenis()?.stop();
-      gsap.killTweensOf(el);
+      const els = page();
+      gsap.killTweensOf(els);
 
       const arrive = () => {
         send("covered");
@@ -142,43 +153,36 @@ export default function TransitionProvider({ children }: { children: React.React
       };
 
       if (prefersReducedMotion()) {
-        gsap.set(el, { yPercent: COVERING });
-        gsap.to(el, { autoAlpha: 1, duration: 0.15, onComplete: arrive });
+        gsap.to(els, { autoAlpha: 0, duration: 0.15, onComplete: arrive });
       } else {
-        gsap.set(el, { autoAlpha: 1, yPercent: BELOW });
-        gsap.to(el, { yPercent: COVERING, duration: SWEEP, ease: "power3.inOut", onComplete: arrive });
+        gsap.to(els, { autoAlpha: 0, y: -12, duration: OUT, ease: "power2.in", onComplete: arrive });
       }
     },
     [router, uncover]
   );
 
-  // The new page has rendered under the panel.
+  // The new page has rendered while the old one was hidden.
   useEffect(() => {
     shown.current = pathname;
     if (phase.current === "covered") send("routeChanged");
     if (phase.current === "uncovering") uncover();
   }, [pathname, uncover]);
 
-  // Back and forward: the browser has already swapped the page, so the panel
-  // appears over it at once and only sweeps off.
+  // Back and forward: the browser has already swapped the page, so it is
+  // hidden at once and only fades up.
   useEffect(() => {
     const onPop = () => {
-      const el = overlay.current;
-      if (!el || !popCovers(shown.current, window.location.pathname)) return;
+      if (!popCovers(shown.current, window.location.pathname)) return;
       send("pop");
       hash.current = "";
       restoring.current = true;
-      gsap.killTweensOf(el);
-      gsap.set(el, { autoAlpha: 1, yPercent: COVERING });
+      const els = page();
+      gsap.killTweensOf(els);
+      gsap.set(els, { autoAlpha: 0 });
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
-  return (
-    <TransitionContext.Provider value={{ go }}>
-      {children}
-      <div ref={overlay} className="wipe" aria-hidden="true" />
-    </TransitionContext.Provider>
-  );
+  return <TransitionContext.Provider value={{ go }}>{children}</TransitionContext.Provider>;
 }
