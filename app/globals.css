@@ -1159,23 +1159,89 @@
 }
 
 /* -----------------------------------------------------------
-   The opener
+   The opener: the whole wall of work, seen through a window
 ------------------------------------------------------------ */
 @layer components {
   .loader {
     position: fixed;
     inset: 0;
     z-index: 100;
-    display: grid;
-    grid-template-rows: auto 1fr auto;
+    overflow: hidden;
     background: var(--color-ink);
     color: var(--color-paper);
   }
 
-  .loader-top {
+  .loader-mosaic {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-rows: repeat(6, minmax(0, 1fr));
+  }
+
+  .loader-tile {
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+
+  .loader-tile.is-in {
+    opacity: 1;
+  }
+
+  .loader-tile img,
+  .loader-tile video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Black multiplied over the wall: black stays black, white lets the wall
+     through. The shapes inside are white, so they are the windows. */
+  .loader-knockout {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background: #000;
+    mix-blend-mode: multiply;
+  }
+
+  .loader-scorpion,
+  .loader-word {
+    grid-area: 1 / 1;
+    color: #fff;
+    will-change: transform, opacity;
+  }
+
+  .loader-scorpion svg {
+    display: block;
+    width: min(62vw, 64vh);
+    height: auto;
+  }
+
+  .loader-word {
+    font-size: min(52vw, 78vh);
+    line-height: 0.8;
+    padding-top: 0.06em;
+    opacity: 0;
+  }
+
+  .loader-top,
+  .loader-foot {
+    position: absolute;
+    left: 0;
+    right: 0;
     display: flex;
     justify-content: space-between;
     align-items: center;
+  }
+
+  .loader-top {
+    top: 0;
     height: var(--nav-h);
   }
 
@@ -1196,31 +1262,24 @@
     color: var(--color-paper);
   }
 
-  .loader-center {
-    display: grid;
-    place-items: center;
-    color: var(--color-paper);
-  }
-
   .loader-foot {
-    display: flex;
-    justify-content: space-between;
+    bottom: 0;
     align-items: flex-end;
-    padding-bottom: clamp(20px, 2.4vw, 36px);
+    padding-bottom: clamp(18px, 2vw, 30px);
   }
 
-  .loader-word,
   .loader-count {
-    font-size: clamp(96px, 17vw, 280px);
+    font-size: clamp(64px, 8vw, 128px);
     line-height: 0.8;
     font-variant-numeric: tabular-nums;
-  }
-
-  .loader-count {
-    color: var(--color-paper);
+    text-shadow: 0 0 32px rgb(0 0 0 / 0.6);
   }
 
   .loader-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
     height: 2px;
     background: rgb(243 241 238 / 0.1);
   }
@@ -1233,12 +1292,12 @@
   }
 
   @media (max-width: 640px) {
-    .loader-top .meta {
-      max-width: 22ch;
+    .loader-mosaic {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(12, minmax(0, 1fr));
     }
-    .loader-word,
-    .loader-count {
-      font-size: clamp(72px, 24vw, 120px);
+    .loader-top .meta {
+      max-width: 24ch;
     }
   }
 }

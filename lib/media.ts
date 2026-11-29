@@ -59,3 +59,7 @@ export const streamUrl = (id: string, crop?: string) =>
 /** A still. `w` caps the delivered width so the grid never pulls a 2600px file. */
 export const imageUrl = (id: string, w = 1400, crop?: string) =>
   base("image", `f_auto,q_auto,w_${w},c_limit`, `${id}.jpg`, crop);
+
+/** A film as a tile in the opener's mosaic: small and light, since it plays on every load. */
+export const mosaicFilmUrl = (id: string, crop?: string) =>
+  base("video", "f_auto,q_auto:eco,w_360", `${id}.mp4`, crop);

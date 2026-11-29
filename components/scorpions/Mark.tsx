@@ -6,7 +6,16 @@
  * forward, tail arched up one side — the way an agency's mark sits in its
  * nav. It inherits the text colour, so it works on any ground.
  */
-export default function Mark({ size = 28, className = "" }: { size?: number; className?: string }) {
+export default function Mark({
+  size = 28,
+  className = "",
+  weight = 1,
+}: {
+  size?: number;
+  className?: string;
+  /** Thickens the lines, for the opener where the scorpion is a window onto the work. */
+  weight?: number;
+}) {
   return (
     <svg
       className={className}
@@ -17,7 +26,7 @@ export default function Mark({ size = 28, className = "" }: { size?: number; cla
     >
       <g fill="none" stroke="currentColor" strokeLinecap="butt" strokeLinejoin="miter" strokeMiterlimit={8}>
         {/* Legs, four a side, jointed. */}
-        <g strokeWidth="2.6">
+        <g strokeWidth={2.6 * weight}>
           <path d="M44 36 L34 31 L27 35" />
           <path d="M43.5 41 L31 40 L23 45" />
           <path d="M43.5 46 L31 49 L25 56" />
@@ -28,12 +37,12 @@ export default function Mark({ size = 28, className = "" }: { size?: number; cla
           <path d="M56 51 L66 56 L70 64" />
         </g>
         {/* The arms of the claws. */}
-        <g strokeWidth="3.6">
+        <g strokeWidth={3.6 * weight}>
           <path d="M45.5 30 L38 26 L35 18" />
           <path d="M54.5 30 L62 26 L65 18" />
         </g>
         {/* The tail, arched up the right side. */}
-        <path d="M50 72 L50 80 C50 86 54 90 60 90 C68 90 73 84 73 76 L73 62" strokeWidth="5" />
+        <path d="M50 72 L50 80 C50 86 54 90 60 90 C68 90 73 84 73 76 L73 62" strokeWidth={5 * weight} />
       </g>
       <g fill="currentColor">
         {/* Pincers. */}
