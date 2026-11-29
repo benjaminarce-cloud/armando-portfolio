@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { journal } from "@/lib/bts";
 import { clients, projectsFor } from "@/lib/clients";
 import { clipBySlug, clips, clipSources } from "@/lib/clips";
 import { featured } from "@/lib/featured";
@@ -83,5 +84,25 @@ describe("crops", () => {
   it("leaves clips without bars alone", () => {
     const { src } = clipSources(clipBySlug("cash-app-bait-house"));
     expect(src).not.toContain("c_crop");
+  });
+});
+
+describe("BTS journal", () => {
+  const items = journal.flatMap((c) => c.items);
+
+  it("has every photo's exact shape on record, so no frame falls back to a guessed box", () => {
+    const missing = items.filter((i) => i.kind === "photo" && !PHOTO_MANIFEST[i.slug]).map((i) => i.slug);
+    expect(missing).toEqual([]);
+  });
+
+  it("has every film in the clip list", () => {
+    for (const i of items.filter((x) => x.kind === "video")) expect(() => clipBySlug(i.slug)).not.toThrow();
+  });
+
+  it("carries no placement hints: frames sit in plain columns, nothing drifts", () => {
+    for (const i of items) {
+      expect(i).not.toHaveProperty("depth");
+      expect(i).not.toHaveProperty("size");
+    }
   });
 });

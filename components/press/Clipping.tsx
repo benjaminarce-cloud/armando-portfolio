@@ -3,9 +3,9 @@ import { article } from "@/lib/press";
 import { photoSources } from "@/lib/projects";
 
 /**
- * The article, as a cutting: paper-coloured, grained, a little askew, with the
- * paper's own headline, dek and byline as published and a link to read it in
- * full. The photo is the article's one image, which is his own.
+ * The article as a plain card: the paper's own headline, dek and byline as
+ * published, its one photo (his own) at its true shape, and a link to read it
+ * in full.
  */
 export default function Clipping() {
   const { src, ratio } = photoSources(article.photo, 1200);
@@ -22,12 +22,12 @@ export default function Clipping() {
       <h2 className="clipping-headline">{article.headline}</h2>
       <p className="clipping-dek">{article.dek}</p>
       <figure className="clipping-figure">
-        <Image src={src} alt={article.photoAlt} width={1200} height={Math.round((1200 * h) / w)} sizes="(min-width: 900px) 40vw, 90vw" />
+        <Image src={src} alt={article.photoAlt} width={1200} height={Math.round((1200 * h) / w)} sizes="(min-width: 900px) 38vw, 92vw" />
       </figure>
       <footer className="clipping-foot">
         <span>By {article.byline}</span>
-        <a href={article.href} target="_blank" rel="noreferrer" className="clipping-link">
-          Read the full article
+        <a href={article.href} target="_blank" rel="noreferrer" className="clipping-link text-link">
+          Read the full article <span aria-hidden="true">↗</span>
         </a>
       </footer>
     </article>

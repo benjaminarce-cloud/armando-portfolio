@@ -4,11 +4,8 @@ import Image from "next/image";
 import { useMemo, useRef, useState } from "react";
 import Lightbox, { type LightboxItem } from "@/components/Lightbox";
 import TilePreview from "@/components/TilePreview";
-import SplitLabel from "@/components/work/SplitLabel";
 import type { JournalChapter } from "@/lib/bts";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import { journalPlacements } from "@/lib/layout";
-import { POINTER_DESKTOP, useMedia } from "@/lib/useMedia";
+import { aspect } from "@/lib/ratio";
 
 /** A journal frame with its sources resolved on the server. */
 export type JournalFrame = JournalChapter["items"][number] & {
@@ -21,28 +18,20 @@ export type JournalFrame = JournalChapter["items"][number] & {
 
 export type JournalSection = { id: string; title: string; frames: JournalFrame[] };
 
-// How far each depth drifts against the scroll, as a share of its own height.
-const DRIFT = [-6, -14, -24];
-
-const aspect = (ratio: string) => ratio.replace(":", " / ");
-
 /**
- * The BTS journal: four rooms of prints, scattered and drifting.
+ * The BTS journal: four rooms, each a plain head and its frames.
  *
- * Each frame sits at one of three depths and moves against the scroll at its
- * own speed, so the page reads as layers of prints on a table rather than a
- * grid. That drift is the page's only motion besides the chapter names; there
- * is no fade-in on each image. Phones and reduced motion get the same frames
- * in two still columns.
+ * The frames sit in columns — three on a desktop, two on a phone — each at the
+ * exact shape it was shot, with equal gutters, so a vertical and a landscape
+ * stand side by side as they are rather than cut down to one box. Nothing
+ * drifts, tilts or fades in: the photographs are the whole page.
  *
  * Any frame opens in the lightbox, which walks the whole journal in order.
  */
 export default function Journal({ sections }: { sections: JournalSection[] }) {
-  const scope = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState<number | null>(null);
-  // The print that opened the lightbox, so focus can go back to it on close.
+  // The frame that opened the lightbox, so focus can go back to it on close.
   const opener = useRef<HTMLButtonElement | null>(null);
-  const drift = useMedia(POINTER_DESKTOP);
 
   const flat = useMemo(() => sections.flatMap((s) => s.frames), [sections]);
   const items: LightboxItem[] = useMemo(
@@ -58,85 +47,57 @@ export default function Journal({ sections }: { sections: JournalSection[] }) {
     [flat]
   );
 
-  useGSAP(
-    () => {
-      if (!drift) return;
-      gsap.utils.toArray<HTMLElement>("[data-depth]").forEach((el) => {
-        gsap.to(el, {
-          yPercent: DRIFT[Number(el.dataset.depth)] ?? 0,
-          ease: "none",
-          scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true },
-        });
-      });
-      ScrollTrigger.refresh();
-    },
-    { scope, dependencies: [drift] }
-  );
-
-  // Where each chapter's frames start in the lightbox's single list.
+  // Where each room's frames start in the lightbox's single list.
   const starts = sections.map((_, s) =>
     sections.slice(0, s).reduce((n, x) => n + x.frames.length, 0)
   );
 
   return (
-    <div ref={scope} className="journal">
-      {sections.map((section, s) => {
-        const spots = journalPlacements(
-          section.frames.map((f) => f.size),
-          s * 3 + 1
-        );
-        return (
-          <section key={section.id} id={section.id} className="journal-chapter frame">
-            <SplitLabel text={section.title} outline={s % 2 === 1} className="journal-title" />
-            <div className="journal-grid">
-              {section.frames.map((f, i) => {
-                const index = starts[s] + i;
-                const spot = spots[i];
-                const style = {
-                  "--col": spot.col,
-                  "--offset": `${spot.offset}px`,
-                  "--tilt": `${spot.rotate}deg`,
-                } as React.CSSProperties;
-                return (
-                  <figure key={f.slug} className="journal-frame" style={style} data-size={f.size}>
-                    <div data-depth={f.depth} className="journal-drift">
-                      <button
-                        type="button"
-                        className="journal-print"
-                        style={{ aspectRatio: aspect(f.ratio) }}
-                        onClick={(e) => {
-                          opener.current = e.currentTarget;
-                          setOpen(index);
-                        }}
-                        aria-label={`Open: ${f.alt}`}
-                      >
-                        {i % 4 === 1 ? <span className="journal-tape" aria-hidden="true" /> : null}
-                        {f.kind === "video" ? (
-                          <TilePreview
-                            poster={f.poster}
-                            preview={f.preview}
-                            alt={f.alt}
-                            sizes="(min-width: 900px) 40vw, 50vw"
-                            mode="auto"
-                          />
-                        ) : (
-                          <Image
-                            src={f.poster}
-                            alt={f.alt}
-                            fill
-                            sizes={f.size === "l" ? "(min-width: 900px) 55vw, 100vw" : "(min-width: 900px) 30vw, 50vw"}
-                          />
-                        )}
-                      </button>
-                      {f.caption ? <figcaption className="journal-caption serif">{f.caption}</figcaption> : null}
-                    </div>
-                  </figure>
-                );
-              })}
-            </div>
-          </section>
-        );
-      })}
+    <div className="journal">
+      {sections.map((section, s) => (
+        <section key={section.id} id={section.id} className="frame journal-room" aria-labelledby={`${section.id}-title`}>
+          <header className="journal-head">
+            <span className="meta">{String(s + 1).padStart(2, "0")}</span>
+            <h2 id={`${section.id}-title`} className="journal-title display">
+              {section.title}
+            </h2>
+            <span className="meta journal-count">[{section.frames.length}]</span>
+          </header>
+
+          <div className="journal-grid">
+            {section.frames.map((f, i) => {
+              const index = starts[s] + i;
+              return (
+                <figure key={f.slug} className="journal-frame">
+                  <button
+                    type="button"
+                    className="journal-print"
+                    style={{ aspectRatio: aspect(f.ratio) }}
+                    onClick={(e) => {
+                      opener.current = e.currentTarget;
+                      setOpen(index);
+                    }}
+                    aria-label={`Open: ${f.alt}`}
+                  >
+                    {f.kind === "video" ? (
+                      <TilePreview
+                        poster={f.poster}
+                        preview={f.preview}
+                        alt={f.alt}
+                        sizes="(min-width: 900px) 31vw, 48vw"
+                        mode="auto"
+                      />
+                    ) : (
+                      <Image src={f.poster} alt={f.alt} fill sizes="(min-width: 900px) 31vw, 48vw" />
+                    )}
+                  </button>
+                  {f.caption ? <figcaption className="journal-caption">{f.caption}</figcaption> : null}
+                </figure>
+              );
+            })}
+          </div>
+        </section>
+      ))}
 
       {open !== null ? (
         <Lightbox

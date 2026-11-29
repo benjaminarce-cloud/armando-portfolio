@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import Link from "@/components/shell/TransitionLink";
 
 /**
@@ -9,13 +10,27 @@ import Link from "@/components/shell/TransitionLink";
  * The page you are on is in full white, the rest are dimmed.
  *
  * Counts come in from the layout's data so they never go stale.
+ *
+ * At the top of a page the row sits clear over whatever is there (the reel, on
+ * Home); once the page moves it takes a black backing, so a page's title never
+ * slides under the links.
  */
 export default function Nav({ counts }: { counts: { work: number; bts: number } }) {
   const pathname = usePathname();
   const on = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const bar = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const update = () => el.toggleAttribute("data-solid", window.scrollY > 8);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, [pathname]);
 
   return (
-    <header className="nav">
+    <header ref={bar} className="nav">
       <nav aria-label="Main" className="nav-row">
         <Link href="/work" className="nav-link" aria-current={on("/work") ? "page" : undefined}>
           Work <span className="nav-count">[{counts.work}]</span>

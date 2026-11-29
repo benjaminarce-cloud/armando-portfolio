@@ -152,7 +152,22 @@
     background: linear-gradient(to bottom, rgb(0 0 0 / 0.55), rgb(0 0 0 / 0));
   }
 
+  .nav::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--color-ink);
+    border-bottom: 1px solid var(--line);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .nav[data-solid]::before {
+    opacity: 1;
+  }
+
   .nav-row {
+    position: relative;
     height: 100%;
     padding-inline: var(--gutter);
     display: grid;
@@ -835,5 +850,269 @@
   .piece-box {
     width: min(100%, calc(86vh * var(--r, 1.7778)));
     margin-inline: auto;
+  }
+}
+
+/* -----------------------------------------------------------
+   BTS: four rooms, plain columns, every frame at its own shape
+------------------------------------------------------------ */
+@layer components {
+  .page-lede {
+    margin: 0;
+    padding-bottom: clamp(40px, 5vw, 72px);
+    max-width: 40ch;
+    font-size: clamp(18px, 1.6vw, 24px);
+    line-height: 1.35;
+    color: var(--color-paper);
+  }
+
+  .journal-room {
+    padding-block: clamp(48px, 6vw, 96px);
+  }
+
+  .journal-room:first-child {
+    padding-top: clamp(16px, 2vw, 32px);
+  }
+
+  .journal-head {
+    display: grid;
+    grid-template-columns: 56px 1fr auto;
+    align-items: end;
+    column-gap: clamp(16px, 2vw, 32px);
+    padding-bottom: 18px;
+    margin-bottom: clamp(20px, 2.4vw, 32px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .journal-head > .meta:first-child {
+    padding-bottom: 6px;
+  }
+
+  .journal-title {
+    margin: 0;
+    font-size: clamp(56px, 8vw, 136px);
+    color: var(--color-paper);
+  }
+
+  .journal-count {
+    padding-bottom: 6px;
+  }
+
+  .journal-grid {
+    columns: 3;
+    column-gap: var(--grid-gap, 16px);
+  }
+
+  .journal-frame {
+    margin: 0 0 var(--grid-gap, 16px);
+    break-inside: avoid;
+  }
+
+  .journal-print {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    background: #0b0b0b;
+    cursor: zoom-in;
+  }
+
+  .journal-print img,
+  .journal-print video {
+    object-fit: cover;
+    transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.1, 1), opacity 0.3s ease;
+  }
+
+  .journal-print:hover img,
+  .journal-print:hover video {
+    transform: scale(1.02);
+  }
+
+  .journal-print:focus-visible {
+    outline: 1px solid var(--color-cherry);
+    outline-offset: 3px;
+  }
+
+  .journal-caption {
+    padding-top: 10px;
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--color-mute);
+  }
+
+  @media (max-width: 900px) {
+    .journal-grid {
+      columns: 2;
+      --grid-gap: 10px;
+    }
+    .journal-head {
+      grid-template-columns: 1fr auto;
+    }
+    .journal-head > .meta:first-child {
+      display: none;
+    }
+  }
+
+  /* -----------------------------------------------------------
+     Press: the article as a card, his words, the climb
+  ------------------------------------------------------------ */
+  .press-body {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(32px, 5vw, 96px);
+    align-items: start;
+    padding-bottom: clamp(96px, 12vw, 180px);
+  }
+
+  .clipping {
+    border: 1px solid var(--line);
+    padding: clamp(20px, 2vw, 28px);
+    position: sticky;
+    top: calc(var(--nav-h) + 24px);
+  }
+
+  .clipping-mast {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-mute);
+  }
+
+  .clipping-outlet {
+    color: var(--color-paper);
+  }
+
+  .clipping-headline {
+    margin: 20px 0 0;
+    font-size: clamp(22px, 1.9vw, 30px);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    color: var(--color-paper);
+  }
+
+  .clipping-dek {
+    margin: 12px 0 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--color-mute);
+  }
+
+  .clipping-figure {
+    margin: 20px 0 0;
+  }
+
+  .clipping-figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .clipping-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px 16px;
+    margin-top: 12px;
+    font-size: 14px;
+    color: var(--color-mute);
+  }
+
+  .press-quotes-head {
+    margin: 0 0 clamp(24px, 3vw, 40px);
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .press-quote {
+    margin: 0 0 clamp(40px, 5vw, 72px);
+  }
+
+  .press-quote blockquote {
+    margin: 0;
+    font-size: clamp(30px, 3.6vw, 60px);
+    font-weight: 400;
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    color: var(--color-paper);
+    text-wrap: balance;
+  }
+
+  .press-quote figcaption {
+    margin-top: 16px;
+  }
+
+  .press-climb {
+    padding-bottom: clamp(96px, 12vw, 180px);
+  }
+
+  .climb {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .climb-step {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 5fr) minmax(0, 6fr);
+    column-gap: clamp(16px, 2vw, 32px);
+    align-items: baseline;
+    padding-block: clamp(20px, 2.4vw, 32px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .climb-when {
+    font-size: clamp(40px, 4.6vw, 80px);
+    color: var(--color-paper);
+  }
+
+  .climb-what {
+    max-width: 52ch;
+    font-size: clamp(16px, 1.25vw, 19px);
+    line-height: 1.5;
+    color: rgb(243 241 238 / 0.82);
+  }
+
+  .press-next {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-block: clamp(48px, 6vw, 96px) clamp(96px, 12vw, 160px);
+    border-top: 1px solid var(--line);
+  }
+
+  .press-next-label {
+    font-size: clamp(120px, 22vw, 360px);
+    line-height: 0.8;
+    color: var(--color-paper);
+    transition: color 0.25s ease;
+  }
+
+  .press-next:hover .press-next-label {
+    color: var(--color-cherry);
+  }
+
+  @media (max-width: 900px) {
+    .press-body {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 72px;
+    }
+    .clipping {
+      position: static;
+    }
+    .climb-step {
+      grid-template-columns: 40px minmax(0, 1fr);
+      row-gap: 8px;
+    }
+    .climb-what {
+      grid-column: 2;
+    }
   }
 }
