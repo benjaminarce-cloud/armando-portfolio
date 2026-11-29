@@ -57,8 +57,7 @@ export default function FeaturedReel({ slides }: { slides: ReelSlide[] }) {
 
   useEffect(() => {
     const start = () => setReady(true);
-    const seen = document.documentElement.dataset.intro === "seen";
-    if (seen || !document.querySelector(".loader")) {
+    if (!document.querySelector(".loader")) {
       const id = requestAnimationFrame(start);
       return () => cancelAnimationFrame(id);
     }

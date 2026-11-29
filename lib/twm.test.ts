@@ -106,3 +106,10 @@ describe("BTS journal", () => {
     }
   });
 });
+
+describe("people first", () => {
+  it("names the two NFL hospital visits by the player, with the place under it", () => {
+    expect(projectBySlug("jaelan-phillips")).toMatchObject({ title: "Jaelan Phillips", subject: "Loma Linda" });
+    expect(projectBySlug("matthew-stafford")).toMatchObject({ title: "Matthew Stafford", subject: "Miller Children's" });
+  });
+});

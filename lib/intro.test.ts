@@ -3,31 +3,11 @@ import {
   CEILING_MS,
   displayProgress,
   FLOOR_MS,
-  INTRO_KEY,
-  loaderShouldRun,
   targetProgress,
 } from "@/lib/intro";
 
-const store = (value: string | null) => ({ getItem: () => value });
 const none = { fonts: false, poster: false, video: false };
 const all = { fonts: true, poster: true, video: true };
-
-describe("loaderShouldRun", () => {
-  it("runs on the first load of a visit", () => {
-    expect(loaderShouldRun(store(null))).toBe(true);
-  });
-
-  it("never runs twice in one visit", () => {
-    expect(loaderShouldRun(store("seen"))).toBe(false);
-  });
-
-  it("uses the agreed key", () => {
-    let asked = "";
-    loaderShouldRun({ getItem: (k: string) => ((asked = k), null) });
-    expect(asked).toBe(INTRO_KEY);
-    expect(INTRO_KEY).toBe("mando:intro");
-  });
-});
 
 describe("targetProgress", () => {
   it("is complete once everything has loaded", () => {

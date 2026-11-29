@@ -26,8 +26,10 @@ export default function SiteFooter() {
         <ul className="footer-socials">
           {socials.map((s) => (
             <li key={s.name}>
-              <a href={s.href} target="_blank" rel="noreferrer">
-                {s.name}
+              <a href={s.href} target="_blank" rel="noreferrer" aria-label={`${s.name} (${s.handle})`} title={s.name}>
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor">
+                  <path d={s.path} />
+                </svg>
               </a>
             </li>
           ))}

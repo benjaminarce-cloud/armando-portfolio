@@ -285,7 +285,7 @@
 
   .footer-socials {
     display: flex;
-    gap: 24px;
+    gap: 4px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -293,8 +293,10 @@
 
   .footer-socials a {
     display: inline-flex;
+    min-width: 44px;
     min-height: 44px;
     align-items: center;
+    justify-content: center;
     color: var(--color-paper);
   }
 
@@ -1121,11 +1123,6 @@
    The opener
 ------------------------------------------------------------ */
 @layer components {
-  /* Already played this visit: hidden before first paint, no flash. */
-  html[data-intro="seen"] .loader {
-    display: none;
-  }
-
   .loader {
     position: fixed;
     inset: 0;

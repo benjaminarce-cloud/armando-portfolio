@@ -504,9 +504,9 @@ export const projects: Project[] = [
 
   {
     slug: "jaelan-phillips",
-    title: "Loma Linda",
+    title: "Jaelan Phillips",
     client: "nfl",
-    subject: "Jaelan Phillips",
+    subject: "Loma Linda",
     year: 2026,
     kind: "photo",
     role: PHOTOGRAPHER,
@@ -526,9 +526,9 @@ export const projects: Project[] = [
 
   {
     slug: "matthew-stafford",
-    title: "Miller Children's",
+    title: "Matthew Stafford",
     client: "nfl",
-    subject: "Matthew Stafford",
+    subject: "Miller Children's",
     year: 2026,
     kind: "photo",
     role: PHOTOGRAPHER,

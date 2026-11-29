@@ -1,13 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Mark from "@/components/scorpions/Mark";
 import { getLenis } from "@/components/shell/SmoothScroll";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import {
   displayProgress,
-  INTRO_KEY,
-  loaderShouldRun,
   targetProgress,
   type IntroSignals,
 } from "@/lib/intro";
@@ -16,20 +14,6 @@ type Stage = "loading" | "holding" | "lifting" | "gone";
 
 /** How long the opener rests on 100 before it lifts. */
 const HOLD_MS = 280;
-
-/**
- * Whether the <head> script found the opener already played this visit, as it
- * stood when the page loaded. Captured once: the opener never marks the
- * document itself (that would hide it mid-lift), and nothing after load should
- * change the answer. The server always says "not yet".
- */
-let seenAtLoad: boolean | undefined;
-const useSeen = () =>
-  useSyncExternalStore(
-    () => () => {},
-    () => (seenAtLoad ??= document.documentElement.dataset.intro === "seen"),
-    () => false
-  );
 
 /**
  * The opener: black, the mark in the middle, MANDO and a count from 000 to 100
@@ -49,7 +33,6 @@ export default function Loader() {
   const root = useRef<HTMLDivElement>(null);
   const count = useRef<HTMLSpanElement>(null);
   const bar = useRef<HTMLDivElement>(null);
-  const seen = useSeen();
   const [stage, setStage] = useState<Stage>("loading");
   const stageRef = useRef<Stage>("loading");
 
@@ -62,11 +45,6 @@ export default function Loader() {
     const el = root.current;
     if (!el || stageRef.current === "lifting" || stageRef.current === "gone") return;
     go("lifting");
-    // Remembered for the rest of the visit. The <head> script reads it on the
-    // next full load; nothing on this page reads it again.
-    try {
-      sessionStorage.setItem(INTRO_KEY, "seen");
-    } catch {}
 
     const finish = () => {
       document.body.style.overflow = "";
@@ -83,11 +61,6 @@ export default function Loader() {
   }, [go]);
 
   useEffect(() => {
-    let storage: Storage | null = null;
-    try {
-      storage = sessionStorage;
-    } catch {}
-    if (seen || !loaderShouldRun(storage)) return;
 
     document.body.style.overflow = "hidden";
     const stopLenis = () => getLenis()?.stop();
@@ -145,9 +118,9 @@ export default function Loader() {
       window.removeEventListener("load", onLoad);
       reel?.removeEventListener("canplay", onReel);
     };
-  }, [go, lift, seen]);
+  }, [go, lift]);
 
-  if (seen || stage === "gone") return null;
+  if (stage === "gone") return null;
 
   return (
     <div ref={root} className="loader" role="status" aria-label="Loading">

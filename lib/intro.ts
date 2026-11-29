@@ -8,18 +8,8 @@
  * finishes by CEILING_MS, loaded or not.
  */
 
-export const INTRO_KEY = "mando:intro";
 export const FLOOR_MS = 1800;
 export const CEILING_MS = 4500;
-
-/** Once per visit: sessionStorage remembers the opener has played. */
-export function loaderShouldRun(storage: Pick<Storage, "getItem"> | null): boolean {
-  try {
-    return !storage?.getItem(INTRO_KEY);
-  } catch {
-    return true;
-  }
-}
 
 export type IntroSignals = { fonts: boolean; poster: boolean; video: boolean };
 

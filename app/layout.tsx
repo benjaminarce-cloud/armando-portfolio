@@ -9,14 +9,6 @@ import SmoothScroll from "@/components/shell/SmoothScroll";
 import TransitionProvider from "@/components/shell/Transition";
 import { journal } from "@/lib/bts";
 import { clients, clientCount } from "@/lib/clients";
-import { INTRO_KEY } from "@/lib/intro";
-
-/**
- * Runs before first paint. If the opener has already played this visit, mark
- * the document so CSS hides the loader before it can flash. Storage can throw
- * in private modes; then the opener simply plays.
- */
-const INTRO_GATE = `try{if(sessionStorage.getItem(${JSON.stringify(INTRO_KEY)}))document.documentElement.dataset.intro="seen"}catch(e){}`;
 
 /**
  * The display face is Humane — the client's choice, from This Was Major — once
@@ -71,12 +63,7 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${display.variable} ${sans.variable} ${mono.variable}`}
-      // The intro gate writes data-intro before React hydrates.
-      suppressHydrationWarning
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: INTRO_GATE }} />
-      </head>
       <body>
         <SmoothScroll>
           <Loader />
