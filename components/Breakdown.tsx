@@ -116,8 +116,8 @@ function Piece({
     return (
       <figure>
         <div
-          className="overflow-hidden bg-[color:var(--bg)]"
-          style={{ aspectRatio: aspect(clip.ratio) }}
+          className="piece-box overflow-hidden bg-[color:var(--bg)]"
+          style={{ aspectRatio: aspect(clip.ratio), "--r": ratioOf(clip.ratio) } as React.CSSProperties}
         >
           <FilmPlayer src={src} poster={poster} autoStart={false} />
         </div>
@@ -139,8 +139,8 @@ function Piece({
 
   return (
     <div
-      className="relative overflow-hidden bg-[color:var(--bg)]"
-      style={{ aspectRatio: aspect(ratio) }}
+      className="piece-box relative overflow-hidden bg-[color:var(--bg)]"
+      style={{ aspectRatio: aspect(ratio), "--r": ratioOf(ratio) } as React.CSSProperties}
     >
       <Image
         src={src}

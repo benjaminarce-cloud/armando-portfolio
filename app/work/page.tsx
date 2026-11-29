@@ -1,41 +1,51 @@
-import Link from "@/components/shell/TransitionLink";
-import ClientChapter from "@/components/work/ClientChapter";
-import SplitLabel from "@/components/work/SplitLabel";
-import { chapters } from "@/lib/work";
+import { Suspense } from "react";
+import { FilteredWorkList, WorkList, type WorkFilter, type WorkRow } from "@/components/work/WorkList";
+import { clientById, clients, clientCount, isNew } from "@/lib/clients";
+import { projects, tile } from "@/lib/projects";
 
 export const metadata = { title: "Work — Mando" };
 
 /**
- * Work, by who it was made with.
+ * Work: every project, newest first, filterable by client.
  *
- * The page opens on its own name and an index of clients with how much there
- * is under each; every chapter after that is one client. Everything on it —
- * the order, the counts, the "New" marks — comes from lib/projects.ts.
+ * The server renders the whole list (the fallback below), so the page is
+ * complete before any script runs; the filter applies as soon as the address
+ * is read.
  */
 export default function WorkPage() {
-  const list = chapters();
+  const rows: WorkRow[] = projects
+    .filter((p) => p.slug !== "reel")
+    .map((p) => {
+      const t = tile(p);
+      const c = clientById(p.client);
+      return {
+        slug: p.slug,
+        title: p.title,
+        subject: p.subject,
+        client: { id: c.id, label: c.label },
+        kind: p.kind,
+        role: p.role,
+        year: p.year,
+        poster: t.poster,
+        preview: t.preview,
+        ratio: t.ratio,
+        isNew: isNew(p),
+      };
+    });
+
+  const filters: WorkFilter[] = clients
+    .map((c) => ({ id: c.id, label: c.label, count: clientCount(c.id) }))
+    .filter((f) => f.count > 0);
 
   return (
     <>
-      <section className="frame work-intro">
-        <SplitLabel as="h1" text="Work" className="work-title" />
-        <nav aria-label="Clients" className="work-index">
-          <ul>
-            {list.map(({ client, tiles }) => (
-              <li key={client.id}>
-                <Link href={`#${client.id}`} className="work-index-link">
-                  <span>{client.label}</span>
-                  <span className="meta">{tiles.length}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      </section>
-
-      {list.map((chapter, i) => (
-        <ClientChapter key={chapter.client.id} chapter={chapter} index={i} />
-      ))}
+      <header className="frame page-pad page-head">
+        <h1 className="page-title display">Work</h1>
+        <span className="page-count meta">[{rows.length}]</span>
+      </header>
+      <Suspense fallback={<WorkList rows={rows} filters={filters} active={null} />}>
+        <FilteredWorkList rows={rows} filters={filters} />
+      </Suspense>
     </>
   );
 }

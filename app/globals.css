@@ -562,3 +562,278 @@
     object-fit: cover;
   }
 }
+
+/* -----------------------------------------------------------
+   Work: the list, and the project page
+------------------------------------------------------------ */
+@layer components {
+  .display-quiet {
+    color: var(--color-mute);
+  }
+
+  .page-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding-bottom: clamp(32px, 4vw, 56px);
+  }
+
+  .page-title {
+    margin: 0;
+    font-size: clamp(120px, 22vw, 360px);
+    line-height: 0.8;
+    color: var(--color-paper);
+  }
+
+  .page-count {
+    font-size: 13px;
+    padding-top: 0.6vw;
+  }
+
+  .work-filter {
+    position: sticky;
+    top: var(--nav-h);
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-block: 14px;
+    background: var(--color-ink);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    font-size: 14px;
+    color: var(--color-mute);
+    transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .chip:hover {
+    color: var(--color-paper);
+    border-color: rgb(243 241 238 / 0.4);
+  }
+
+  .chip[aria-current="true"] {
+    color: var(--color-paper);
+    background: var(--color-oxblood);
+    border-color: var(--color-oxblood);
+  }
+
+  .chip-count {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    opacity: 0.7;
+  }
+
+  .work-list {
+    list-style: none;
+    margin: 0;
+    padding-block: clamp(40px, 5vw, 72px) 0;
+  }
+
+  .work-row {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 7fr) minmax(0, 4fr) 64px;
+    column-gap: clamp(16px, 2vw, 32px);
+    align-items: start;
+    padding-block: clamp(36px, 5vw, 72px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .work-index {
+    padding-top: 6px;
+  }
+
+  /* Each piece at its own shape: a landscape fills the column, a vertical is
+     held to the same height cap and stands narrower. */
+  .work-media {
+    position: relative;
+    display: block;
+    width: min(100%, calc(72vh * var(--r, 1.7778)));
+    overflow: hidden;
+    background: #0b0b0b;
+  }
+
+  .work-media img,
+  .work-media video {
+    transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.1, 1);
+  }
+
+  .work-media:hover img,
+  .work-media:hover video {
+    transform: scale(1.02);
+  }
+
+  .work-info {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .work-title {
+    font-size: clamp(44px, 5.2vw, 92px);
+    color: var(--color-paper);
+    transition: color 0.2s ease;
+  }
+
+  .work-title:hover {
+    color: var(--color-cherry);
+  }
+
+  .work-client {
+    margin: 4px 0 0;
+    font-size: 17px;
+    color: var(--color-cherry);
+  }
+
+  .work-subject {
+    margin: 0;
+    font-size: 15px;
+    color: var(--color-mute);
+  }
+
+  .work-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tag {
+    font-size: 13px;
+    padding: 5px 9px 4px;
+    background: #141414;
+    color: rgb(243 241 238 / 0.82);
+    border-radius: 2px;
+  }
+
+  .tag-kind {
+    background: none;
+    border: 1px solid var(--color-cherry);
+    color: var(--color-paper);
+    padding: 4px 8px 3px;
+  }
+
+  .tag-new {
+    background: var(--color-oxblood);
+    color: var(--color-paper);
+  }
+
+  .work-year {
+    justify-self: end;
+    font-size: 15px;
+    color: var(--color-paper);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 900px) {
+    .work-row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      row-gap: 16px;
+    }
+    .work-index {
+      grid-column: 1;
+      grid-row: 1;
+      padding: 0;
+    }
+    .work-year {
+      grid-column: 2;
+      grid-row: 1;
+    }
+    .work-media {
+      grid-column: 1 / -1;
+      width: min(100%, calc(70vh * var(--r, 1.7778)));
+    }
+    .work-info {
+      grid-column: 1 / -1;
+    }
+    .work-filter {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .chip {
+      flex: 0 0 auto;
+    }
+  }
+
+  /* The project page */
+  .project-head {
+    padding-top: calc(var(--nav-h) + clamp(40px, 6vw, 96px));
+    padding-bottom: clamp(40px, 5vw, 72px);
+  }
+
+  .project-client {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 16px;
+    color: var(--color-cherry);
+  }
+
+  .project-client:hover {
+    color: var(--color-paper);
+  }
+
+  .project-title {
+    margin: 6px 0 0 -0.02em;
+    font-size: clamp(80px, 14vw, 240px);
+    line-height: 0.8;
+  }
+
+  .project-credit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px 40px;
+    margin-top: clamp(24px, 3vw, 40px);
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .project-subject {
+    margin: 0;
+    font-size: clamp(18px, 1.6vw, 24px);
+    color: var(--color-paper);
+  }
+
+  .project-new {
+    margin-left: 12px;
+  }
+
+  .project-note {
+    max-width: 62ch;
+    margin: 24px 0 0;
+    font-size: 16px;
+    line-height: 1.6;
+    color: rgb(243 241 238 / 0.82);
+  }
+
+  .project-link {
+    margin-top: 16px;
+  }
+
+  .project-back {
+    padding-block: clamp(56px, 7vw, 104px) 0;
+  }
+}
+
+
+@layer components {
+  /* A piece on a project page never runs taller than the screen: a vertical
+     film narrows to fit instead of being cropped. */
+  .piece-box {
+    width: min(100%, calc(86vh * var(--r, 1.7778)));
+    margin-inline: auto;
+  }
+}

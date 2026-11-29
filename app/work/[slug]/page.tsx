@@ -58,7 +58,7 @@ export default async function ProjectPage({
         </Link>
         <SplitLabel as="h1" text={project.title} className="project-title" />
         <div className="project-credit">
-          {project.subject ? <p className="serif project-subject">{project.subject}</p> : null}
+          {project.subject ? <p className="project-subject">{project.subject}</p> : null}
           <p className="meta">
             {project.role}, {project.year}
             {slate ? ` — ${slate}` : ""}
