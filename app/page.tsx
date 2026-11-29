@@ -1,4 +1,4 @@
-import ClientList, { type ClientListItem } from "@/components/home/ClientList";
+import ClientWall, { type ClientTile } from "@/components/home/ClientWall";
 import FeaturedReel, { type ReelSlide } from "@/components/home/FeaturedReel";
 import { clipBySlug, clipSources } from "@/lib/clips";
 import { featured } from "@/lib/featured";
@@ -17,8 +17,9 @@ export default function Page() {
     return { project: f.project, label: f.label, context: f.context, year: f.year, ratio: clip.ratio, poster, stream, src };
   });
 
-  const clients: ClientListItem[] = chapters().map(({ client, tiles }) => {
-    const moving = tiles.find((t) => t.preview);
+  const clients: ClientTile[] = chapters().map(({ client, tiles }) => {
+    // A client with only stills still gets its first one on the wall.
+    const moving = tiles.find((t) => t.preview) ?? tiles[0];
     return {
       id: client.id,
       label: client.label,
@@ -40,7 +41,7 @@ export default function Page() {
           </h2>
           <span className="meta">{clients.length}</span>
         </div>
-        <ClientList items={clients} />
+        <ClientWall items={clients} />
       </section>
     </>
   );

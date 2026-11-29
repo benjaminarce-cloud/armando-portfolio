@@ -523,54 +523,99 @@
     color: var(--color-mute);
   }
 
-  .clients-list {
-    list-style: none;
+  /* The clients: one square per client, each a print on a black wall. */
+  .client-wall {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     margin: 0;
     padding: 0;
+    list-style: none;
+    border-left: 1px solid var(--line);
   }
 
-  .client-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 24px;
-    padding-block: clamp(10px, 1.2vw, 18px);
+  .client-tile {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    padding: clamp(44px, 4.2vw, 64px) clamp(16px, 1.6vw, 24px);
+    border-right: 1px solid var(--line);
     border-bottom: 1px solid var(--line);
+    overflow: hidden;
     color: var(--color-paper);
   }
 
-  .client-name {
-    font-size: clamp(48px, 7.4vw, 128px);
-    transition: color 0.25s ease;
+  /* The piece, at its own shape, never cropped: as large as the square
+     allows inside its margins. */
+  .client-tile-frame {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-height: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    opacity: 0.32;
+    filter: grayscale(0.7);
+    transition: opacity 0.5s ease, filter 0.5s ease;
   }
 
-  .client-row:hover .client-name,
-  .client-row:focus-visible .client-name {
+  .client-tile-frame img,
+  .client-tile-frame video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .client-tile.is-on .client-tile-frame {
+    opacity: 1;
+    filter: none;
+  }
+
+  .client-tile-name {
+    position: absolute;
+    left: clamp(16px, 1.6vw, 24px);
+    top: clamp(14px, 1.4vw, 20px);
+    right: 56px;
+    font-size: clamp(32px, 3.2vw, 56px);
+    line-height: 0.9;
+    transition: color 0.3s ease;
+  }
+
+  .client-tile.is-on .client-tile-name {
+    color: var(--color-paper);
+  }
+
+  .client-tile-index,
+  .client-tile-count {
+    position: absolute;
+    right: clamp(16px, 1.6vw, 24px);
+  }
+
+  .client-tile-index {
+    top: clamp(18px, 1.6vw, 24px);
+  }
+
+  .client-tile-count {
+    bottom: clamp(14px, 1.4vw, 20px);
+  }
+
+  .client-tile.is-on .client-tile-count {
     color: var(--color-cherry);
   }
 
-  .client-float {
-    position: fixed;
-    left: 0;
-    top: 0;
-    z-index: 40;
-    width: clamp(200px, 17vw, 300px);
-    translate: 28px -50%;
-    overflow: hidden;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.25s ease;
-    background: #111;
+  .client-tile:focus-visible {
+    outline-offset: -3px;
   }
 
-  .client-float.is-on {
-    opacity: 1;
-  }
-
-  .client-float video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  @media (max-width: 900px) {
+    .client-wall {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .client-tile-name {
+      font-size: clamp(26px, 7.4vw, 40px);
+    }
   }
 }
 
