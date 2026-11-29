@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import Mark from "@/components/scorpions/Mark";
 import { getLenis } from "@/components/shell/SmoothScroll";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import {
@@ -11,7 +12,10 @@ import {
   type IntroSignals,
 } from "@/lib/intro";
 
-type Stage = "loading" | "scatter" | "lifting" | "gone";
+type Stage = "loading" | "holding" | "lifting" | "gone";
+
+/** How long the opener rests on 100 before it lifts. */
+const HOLD_MS = 280;
 
 /**
  * Whether the <head> script found the opener already played this visit, as it
@@ -28,8 +32,8 @@ const useSeen = () =>
   );
 
 /**
- * The opener: MANDO filling with a count from 000 to 100, then lifting off the
- * page underneath.
+ * The opener: black, the mark in the middle, MANDO and a count from 000 to 100
+ * along the foot over a thin red line — then the whole panel slides up and away.
  *
  * It is in the server HTML so it is the first thing painted — there is no
  * flash of the page before it. A script in <head> marks the document once the
@@ -38,15 +42,12 @@ const useSeen = () =>
  * and reveals that page, not home.
  *
  * The count is driven by requestAnimationFrame writing straight to the DOM, so
- * React does not re-render sixty times a second for a number. At 100 the
- * scorpions scatter, and 600ms later the loader is clipped away upward while
- * the page settles. Skip (or Esc) goes straight to the lift. Reduced motion
- * keeps the count and ends on a fade.
+ * React does not re-render sixty times a second for a number. Skip (or Esc)
+ * goes straight to the lift. Reduced motion keeps the count and ends on a fade.
  */
 export default function Loader() {
   const root = useRef<HTMLDivElement>(null);
   const count = useRef<HTMLSpanElement>(null);
-  const mark = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const seen = useSeen();
   const [stage, setStage] = useState<Stage>("loading");
@@ -77,12 +78,7 @@ export default function Loader() {
     if (prefersReducedMotion()) {
       gsap.to(el, { autoAlpha: 0, duration: 0.3, onComplete: finish });
     } else {
-      gsap.fromTo(
-        el,
-        { clipPath: "inset(0% 0% 0% 0%)" },
-        { clipPath: "inset(0% 0% 100% 0%)", duration: 1.25, ease: "expo.inOut", onComplete: finish }
-      );
-      gsap.from("main", { scale: 1.03, duration: 1.6, ease: "power3.out", clearProps: "transform" });
+      gsap.to(el, { yPercent: -100, duration: 0.9, ease: "expo.inOut", onComplete: finish });
     }
   }, [go]);
 
@@ -104,7 +100,8 @@ export default function Loader() {
     if (document.readyState === "complete") onLoad();
     else window.addEventListener("load", onLoad, { once: true });
 
-    const reel = document.querySelector<HTMLVideoElement>(".hero-reel video");
+    // On Home, the first film of the reel; elsewhere there is nothing to wait on.
+    const reel = document.querySelector<HTMLVideoElement>(".reel-media video");
     const onReel = () => (signals.video = true);
     if (!reel || reel.readyState >= 3) onReel();
     else reel.addEventListener("canplay", onReel, { once: true });
@@ -113,7 +110,7 @@ export default function Loader() {
     let last = start;
     let shown = 0;
     let raf = 0;
-    let scatterAt = 0;
+    let heldAt = 0;
 
     const frame = (now: number) => {
       const elapsed = now - start;
@@ -121,14 +118,13 @@ export default function Loader() {
       last = now;
       const whole = Math.floor(shown);
       if (count.current) count.current.textContent = String(whole).padStart(3, "0");
-      mark.current?.style.setProperty("--p", `${shown}%`);
       if (bar.current) bar.current.style.transform = `scaleX(${shown / 100})`;
 
       if (whole >= 100 && stageRef.current === "loading") {
-        go("scatter");
-        scatterAt = now;
+        go("holding");
+        heldAt = now;
       }
-      if (stageRef.current === "scatter" && now - scatterAt > 600) {
+      if (stageRef.current === "holding" && now - heldAt > HOLD_MS) {
         lift();
         return;
       }
@@ -155,25 +151,22 @@ export default function Loader() {
 
   return (
     <div ref={root} className="loader" role="status" aria-label="Loading">
-
       <div className="frame loader-top">
-        <span className="loader-name">Armando Aguilar</span>
-        <span className="meta">Videographer, editor, photographer</span>
-        <span className="meta">Mexicali — San Diego</span>
-      </div>
-
-      <div ref={mark} className="loader-mark label" aria-hidden="true">
-        Mando
-      </div>
-
-      <div className="frame loader-foot">
+        <span className="meta">Armando Aguilar — Videographer, editor, photographer</span>
         <button type="button" className="loader-skip" onClick={lift}>
-          Skip intro
+          Skip
         </button>
-        <div className="loader-count" aria-hidden="true">
-          <span ref={count}>000</span>
-          <span className="loader-pct">%</span>
-        </div>
+      </div>
+
+      <div className="loader-center" aria-hidden="true">
+        <Mark size={44} />
+      </div>
+
+      <div className="frame loader-foot" aria-hidden="true">
+        <span className="loader-word display">Mando</span>
+        <span ref={count} className="loader-count display">
+          000
+        </span>
       </div>
 
       <div className="loader-bar" aria-hidden="true">

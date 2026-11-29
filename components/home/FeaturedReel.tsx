@@ -5,7 +5,7 @@ import Link from "@/components/shell/TransitionLink";
 import { gsap, prefersReducedMotion, SplitText, useGSAP } from "@/lib/gsap";
 import { aspect } from "@/lib/ratio";
 import { useMedia } from "@/lib/useMedia";
-import { slideLength, step } from "@/lib/reel";
+import { slideLength, step, streamMode } from "@/lib/reel";
 
 export type ReelSlide = {
   project: string;
@@ -65,6 +65,12 @@ export default function FeaturedReel({ slides }: { slides: ReelSlide[] }) {
     return () => window.removeEventListener("mando:intro-done", start);
   }, []);
 
+  // The first film buffers under the opener; once it lifts, start it from the top.
+  useEffect(() => {
+    const el = video.current;
+    if (ready && el && el.currentTime > 0.1) el.currentTime = 0;
+  }, [ready]);
+
   // Attach the stream to the one video on screen.
   useEffect(() => {
     const el = video.current;
@@ -72,21 +78,31 @@ export default function FeaturedReel({ slides }: { slides: ReelSlide[] }) {
     let hls: { destroy: () => void } | null = null;
     let cancelled = false;
 
+    // Every start goes through here, so a reel paused by the visitor (or by
+    // reduced motion) never starts itself again.
+    const play = () => {
+      if (!cancelled && !pausedRef.current) el.play().catch(() => {});
+    };
     const fallback = () => {
       if (cancelled) return;
       el.src = slide.src;
-      el.play().catch(() => {});
+      play();
+    };
+    const native = () => {
+      el.src = slide.stream;
+      play();
     };
 
     el.muted = true;
-    if (el.canPlayType("application/vnd.apple.mpegurl")) {
-      el.src = slide.stream;
-      el.play().catch(() => {});
-    } else {
+    const mse = typeof window.MediaSource !== "undefined" || "ManagedMediaSource" in window;
+    const mode = streamMode({ mse, native: el.canPlayType("application/vnd.apple.mpegurl") });
+    if (mode === "mp4") fallback();
+    else if (mode === "native") native();
+    else {
       import("hls.js")
         .then(({ default: Hls }) => {
           if (cancelled) return;
-          if (!Hls.isSupported()) return fallback();
+          if (!Hls.isSupported()) return el.canPlayType("application/vnd.apple.mpegurl") ? native() : fallback();
           const h = new Hls({ capLevelToPlayerSize: true, startLevel: -1 });
           hls = h;
           h.on(Hls.Events.ERROR, (_e, data) => {
@@ -98,14 +114,14 @@ export default function FeaturedReel({ slides }: { slides: ReelSlide[] }) {
           });
           h.loadSource(slide.stream);
           h.attachMedia(el);
-          el.play().catch(() => {});
+          play();
         })
         .catch(fallback);
     }
-    // Only a source that was set and failed counts: emptying the element (as
-    // the cleanup below does) raises an error event of its own.
+    // Only the native stream failing sends it to the mp4: hls.js reports its
+    // own fatal errors above, and a failed mp4 has nowhere further to go.
     const onError = () => {
-      if (el.getAttribute("src") || el.currentSrc) fallback();
+      if (el.getAttribute("src") === slide.stream) fallback();
     };
     el.addEventListener("error", onError);
 
@@ -136,13 +152,18 @@ export default function FeaturedReel({ slides }: { slides: ReelSlide[] }) {
     [index, go, slides.length]
   );
 
-  // Until the clip reports its length, time the slide at the cap.
+  // The slide starts timed at the cap; when the clip reports its length the
+  // running bar is retimed in place rather than restarted, so a stream that
+  // takes a moment to load does not stretch the slide.
   useEffect(() => {
     if (!ready) return;
     startProgress(NaN);
     const el = video.current;
     if (!el) return;
-    const onMeta = () => startProgress(el.duration);
+    const onMeta = () => {
+      const length = slideLength(el.duration);
+      if (progress.current && progress.current.duration() !== length) progress.current.duration(length);
+    };
     el.addEventListener("loadedmetadata", onMeta);
     if (el.readyState >= 1) onMeta();
     return () => el.removeEventListener("loadedmetadata", onMeta);

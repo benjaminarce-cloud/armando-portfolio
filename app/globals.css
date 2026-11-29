@@ -1116,3 +1116,93 @@
     }
   }
 }
+
+/* -----------------------------------------------------------
+   The opener
+------------------------------------------------------------ */
+@layer components {
+  /* Already played this visit: hidden before first paint, no flash. */
+  html[data-intro="seen"] .loader {
+    display: none;
+  }
+
+  .loader {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  .loader-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: var(--nav-h);
+  }
+
+  .loader-skip {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 15px;
+    color: var(--color-mute);
+    cursor: pointer;
+    transition: color 0.2s ease;
+  }
+
+  .loader-skip:hover,
+  .loader-skip:focus-visible {
+    color: var(--color-paper);
+  }
+
+  .loader-center {
+    display: grid;
+    place-items: center;
+    color: var(--color-paper);
+  }
+
+  .loader-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding-bottom: clamp(20px, 2.4vw, 36px);
+  }
+
+  .loader-word,
+  .loader-count {
+    font-size: clamp(96px, 17vw, 280px);
+    line-height: 0.8;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .loader-count {
+    color: var(--color-paper);
+  }
+
+  .loader-bar {
+    height: 2px;
+    background: rgb(243 241 238 / 0.1);
+  }
+
+  .loader-bar > div {
+    height: 100%;
+    background: var(--color-cherry);
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+
+  @media (max-width: 640px) {
+    .loader-top .meta {
+      max-width: 22ch;
+    }
+    .loader-word,
+    .loader-count {
+      font-size: clamp(72px, 24vw, 120px);
+    }
+  }
+}
