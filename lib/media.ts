@@ -16,17 +16,23 @@ const CLOUD = "dzjcndphq";
  */
 const LOCAL = process.env.NEXT_PUBLIC_LOCAL_MEDIA === "1";
 
-const base = (kind: "video" | "image", transform: string, id: string) =>
+/**
+ * `crop` is a relative Cloudinary crop that runs before everything else, for
+ * masters that carry black bars inside their frame (see `Clip.crop`). Being
+ * relative, the same crop fits the 1080 film, the 720 preview and the poster.
+ */
+const base = (kind: "video" | "image", transform: string, id: string, crop?: string) =>
   LOCAL
     ? `/${id}`
-    : `https://res.cloudinary.com/${CLOUD}/${kind}/upload/${transform}/${id}`;
+    : `https://res.cloudinary.com/${CLOUD}/${kind}/upload/${crop ? `${crop}/` : ""}${transform}/${id}`;
 
 /** The film itself, streamed at whatever the browser handles best. */
-export const filmUrl = (id: string) => base("video", "f_auto,q_auto", `${id}.mp4`);
+export const filmUrl = (id: string, crop?: string) =>
+  base("video", "f_auto,q_auto", `${id}.mp4`, crop);
 
 /** The muted loop that plays under the cursor. Small on purpose. */
-export const previewUrl = (id: string) =>
-  base("video", "f_auto,q_auto:eco,w_720", `${id}.mp4`);
+export const previewUrl = (id: string, crop?: string) =>
+  base("video", "f_auto,q_auto:eco,w_720", `${id}.mp4`, crop);
 
 /**
  * The full-screen opener.
@@ -38,9 +44,18 @@ export const previewUrl = (id: string) =>
  * every axis, and half of it is off-screen. A film you actually sit and watch
  * still goes through `filmUrl` at full quality.
  */
-export const heroUrl = (id: string) =>
-  base("video", "f_auto,q_auto:eco,w_1600", `${id}.mp4`);
+export const heroUrl = (id: string, crop?: string) =>
+  base("video", "f_auto,q_auto:eco,w_1600", `${id}.mp4`, crop);
+
+/**
+ * Adaptive streaming (HLS) for the full-screen reel: Cloudinary cuts the film
+ * into a ladder of qualities on request, and the player picks one per segment
+ * for the connection it has — the thing that keeps a full-screen film sharp
+ * without a 30 MB download first.
+ */
+export const streamUrl = (id: string, crop?: string) =>
+  base("video", "sp_auto", `${id}.m3u8`, crop);
 
 /** A still. `w` caps the delivered width so the grid never pulls a 2600px file. */
-export const imageUrl = (id: string, w = 1400) =>
-  base("image", `f_auto,q_auto,w_${w},c_limit`, `${id}.jpg`);
+export const imageUrl = (id: string, w = 1400, crop?: string) =>
+  base("image", `f_auto,q_auto,w_${w},c_limit`, `${id}.jpg`, crop);

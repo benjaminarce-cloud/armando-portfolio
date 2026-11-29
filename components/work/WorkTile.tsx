@@ -1,7 +1,7 @@
 import Link from "@/components/shell/TransitionLink";
 import TilePreview from "@/components/TilePreview";
 import { shapeOf } from "@/lib/layout";
-import { TILE_RATIO_CLASS } from "@/lib/projects";
+import { aspect } from "@/lib/ratio";
 import type { WorkTileData } from "@/lib/work";
 
 /**
@@ -39,7 +39,7 @@ export default function WorkTile({
       style={style}
       data-shape={shapeOf(tile.ratio)}
     >
-      <div className={`work-tile-media ${TILE_RATIO_CLASS[tile.ratio]}`}>
+      <div className="work-tile-media" style={{ aspectRatio: aspect(tile.ratio) }}>
         <TilePreview
           poster={tile.poster}
           preview={tile.preview}

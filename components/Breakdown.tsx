@@ -1,9 +1,9 @@
 import Image from "next/image";
 import FilmPlayer from "@/components/FilmPlayer";
-import { clipBySlug, clipSources, RATIO_CLASS } from "@/lib/clips";
+import { clipBySlug, clipSources } from "@/lib/clips";
+import { aspect, ratioOf } from "@/lib/ratio";
 import {
   photoSources,
-  PHOTO_RATIO_CLASS,
   type Project,
   type ProjectMedia,
 } from "@/lib/projects";
@@ -24,8 +24,8 @@ import {
  * a loop; arriving here is the point at which the visitor gets to choose.
  */
 
-const isTall = (ratio: string) =>
-  ratio === "9:16" || ratio === "4:5" || ratio === "2:3";
+/** Anything narrower than square pairs up with its neighbours. */
+const isTall = (ratio: string) => ratioOf(ratio) < 1;
 
 /**
  * How many verticals sit on a row.
@@ -116,7 +116,8 @@ function Piece({
     return (
       <figure>
         <div
-          className={`overflow-hidden bg-[color:var(--bg)] ${RATIO_CLASS[clip.ratio]}`}
+          className="overflow-hidden bg-[color:var(--bg)]"
+          style={{ aspectRatio: aspect(clip.ratio) }}
         >
           <FilmPlayer src={src} poster={poster} autoStart={false} />
         </div>
@@ -138,9 +139,8 @@ function Piece({
 
   return (
     <div
-      className={`relative overflow-hidden bg-[color:var(--bg)] ${
-        PHOTO_RATIO_CLASS[ratio] ?? PHOTO_RATIO_CLASS["4:5"]
-      }`}
+      className="relative overflow-hidden bg-[color:var(--bg)]"
+      style={{ aspectRatio: aspect(ratio) }}
     >
       <Image
         src={src}

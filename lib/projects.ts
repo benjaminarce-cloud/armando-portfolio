@@ -294,7 +294,7 @@ export const projects: Project[] = [
   {
     slug: "ncaa-golf",
     title: "NCAA Golf Championships",
-    client: "also",
+    client: "ncaa",
     subject: "Postcards — Eleven Parts",
     year: 2026,
     kind: "video",
@@ -436,7 +436,7 @@ export const projects: Project[] = [
   {
     slug: "chase",
     title: "Blenders Eyewear",
-    client: "blenders",
+    client: "also",
     subject: "Chase Fisher — Documentary Trailer",
     year: 2026,
     kind: "video",
@@ -821,14 +821,8 @@ export const projectBySlug = (slug: string) =>
 /** A still's URL and true shape, straight off the generated manifest. */
 export const photoSources = (slug: string, w = 1600) => ({
   src: imageUrl(`mando/${slug}`, w),
-  ratio: PHOTO_MANIFEST[slug] ?? ("4:5" as PhotoRatio),
+  ratio: PHOTO_MANIFEST[slug] ?? "4:5",
 });
-
-export const PHOTO_RATIO_CLASS: Record<PhotoRatio, string> = {
-  "4:5": "aspect-[4/5]",
-  "2:3": "aspect-[2/3]",
-  "3:2": "aspect-[3/2]",
-};
 
 /**
  * What the mosaic needs to draw one tile: the still, the loop that replaces it
@@ -855,13 +849,3 @@ export function tile(project: Project): {
   return { poster: src, ratio };
 }
 
-/** Every tile shape the mosaic can be handed, video or still. */
-export const TILE_RATIO_CLASS: Record<Ratio | PhotoRatio, string> = {
-  "16:9": "aspect-[16/9]",
-  "4:3": "aspect-[4/3]",
-  "1:1": "aspect-square",
-  "4:5": "aspect-[4/5]",
-  "9:16": "aspect-[9/16]",
-  "2:3": "aspect-[2/3]",
-  "3:2": "aspect-[3/2]",
-};

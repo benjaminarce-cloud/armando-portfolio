@@ -1,4 +1,5 @@
-import { filmUrl, imageUrl, previewUrl } from "@/lib/media";
+import { filmUrl, imageUrl, previewUrl, streamUrl } from "@/lib/media";
+import type { Shape } from "@/lib/ratio";
 
 /**
  * Every moving piece the site can show, as an asset rather than as a page.
@@ -17,7 +18,8 @@ import { filmUrl, imageUrl, previewUrl } from "@/lib/media";
  * actually arrives.
  */
 
-export type Ratio = "16:9" | "4:3" | "1:1" | "4:5" | "9:16";
+/** A clip's exact shape, "width:height" (see lib/ratio.ts). */
+export type Ratio = Shape;
 
 export type Clip = {
   slug: string;
@@ -27,14 +29,12 @@ export type Clip = {
   posterId: string;
   filmId: string;
   previewId?: string;
-};
-
-export const RATIO_CLASS: Record<Ratio, string> = {
-  "16:9": "aspect-[16/9]",
-  "4:3": "aspect-[4/3]",
-  "1:1": "aspect-square",
-  "4:5": "aspect-[4/5]",
-  "9:16": "aspect-[9/16]",
+  /**
+   * A relative Cloudinary crop for a master with black bars baked into its
+   * frame, so the picture is delivered without them. `ratio` is then the shape
+   * of what is left. Applied alike to film, preview and poster.
+   */
+  crop?: string;
 };
 
 /** Shorthand: everything transcoded by this build lands at `mando/<slug>`. */
@@ -46,6 +46,14 @@ const clip = (slug: string, title: string, ratio: Ratio): Clip => ({
   filmId: `mando/${slug}`,
   previewId: `mando/${slug}-preview`,
 });
+
+/**
+ * Give a clip a crop and the shape left after it. The four below were measured
+ * with ffmpeg cropdetect on the delivered files (Nov 2026): their pictures sit
+ * inside black bars, and the crop removes the bars at delivery so the frame
+ * is shown whole at its real shape.
+ */
+const cropped = (c: Clip, crop: string, ratio: Ratio): Clip => ({ ...c, crop, ratio });
 
 /** The eleven NCAA golf postcards, and the eight from practice. */
 const postcards = (
@@ -70,7 +78,7 @@ export const clips: Clip[] = [
   // Aztec basketball — the season
   clip("season-trailer-2526", "Season Trailer, '25–26", "4:3"),
   clip("season-trailer-2425", "Season Trailer, '24–25", "16:9"),
-  clip("its-just-basketball", "It's Just Basketball", "4:3"),
+  cropped(clip("its-just-basketball", "It's Just Basketball", "4:3"), "c_crop,w_0.75,h_1.0,g_center", "1:1"),
   clip("march-madness", "March Madness", "4:5"),
   clip("nevada-shootaround", "Nevada Shootaround", "9:16"),
   clip("intro-looks", "Intros", "16:9"),
@@ -110,11 +118,11 @@ export const clips: Clip[] = [
   // 16:9 in transcode.sh; the rest are delivered at the shape declared.
   clip("maryland-pregame", "Pregame", "4:3"),
   clip("maryland-recap", "Recap", "16:9"),
-  clip("players-era-teaser", "Teaser", "4:3"),
+  cropped(clip("players-era-teaser", "Teaser", "4:3"), "c_crop,w_0.9,h_1.0,g_center", "6:5"),
   clip("players-era", "Players Era", "4:3"),
   clip("usc-cine", "Game Cine", "9:16"),
   clip("gladden", "Gladden", "4:3"),
-  clip("nm-state-pregame", "Pregame", "4:3"),
+  cropped(clip("nm-state-pregame", "Pregame", "4:3"), "c_crop,w_0.8854,h_1.0,g_center", "85:72"),
   clip("long-beach-pregame", "Pregame", "4:3"),
   clip("complex-deliverable", "Complex", "4:3"),
   // Behind the scenes, for the journal on /bts. Not projects.
@@ -128,7 +136,7 @@ export const clips: Clip[] = [
 
   // Offseason
   clip("offszn-wk1", "Week One", "16:9"),
-  clip("offszn-recap", "Recap", "4:5"),
+  cropped(clip("offszn-recap", "Recap", "4:5"), "c_crop,x_0.0528,y_0.2456,w_0.9611,h_0.5756", "4:3"),
   clip("offszn-vhs", "VHS", "4:3"),
 
   // NCAA golf championships
@@ -196,7 +204,9 @@ export function clipBySlug(slug: string): Clip {
 
 /** Resolved URLs for a clip. */
 export const clipSources = (c: Clip) => ({
-  poster: imageUrl(c.posterId, 1600),
-  src: filmUrl(c.filmId),
-  preview: c.previewId ? previewUrl(c.previewId) : undefined,
+  poster: imageUrl(c.posterId, 1600, c.crop),
+  src: filmUrl(c.filmId, c.crop),
+  preview: c.previewId ? previewUrl(c.previewId, c.crop) : undefined,
+  stream: streamUrl(c.filmId, c.crop),
 });
+

@@ -19,7 +19,7 @@ export type ClientId =
   | "cash-app"
   | "kendra-scott"
   | "nascar"
-  | "blenders"
+  | "ncaa"
   | "sdsu-athletics"
   | "also";
 
@@ -31,7 +31,7 @@ export const clients: Client[] = [
   { id: "cash-app", label: "Cash App", line: "Lightning Lake Bait House, ComplexCon 2026" },
   { id: "kendra-scott", label: "Kendra Scott", line: "Texas gameday" },
   { id: "nascar", label: "NASCAR", line: "San Diego, official livestream" },
-  { id: "blenders", label: "Blenders", line: "Chase Fisher documentary trailer" },
+  { id: "ncaa", label: "NCAA", line: "Golf championships" },
   { id: "sdsu-athletics", label: "SDSU Athletics", line: "Volleyball, soccer, softball, track and field" },
   { id: "also", label: "Also", line: "" },
 ];
