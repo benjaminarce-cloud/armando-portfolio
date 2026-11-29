@@ -1,33 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_SLIDE_SECONDS, slideLength, step, streamMode } from "@/lib/reel";
-
-describe("slideLength", () => {
-  it("plays a short clip to its end", () => {
-    expect(slideLength(8.4)).toBe(8.4);
-  });
-
-  it("cuts a long clip at the cap", () => {
-    expect(MAX_SLIDE_SECONDS).toBe(12);
-    expect(slideLength(95)).toBe(12);
-  });
-
-  it("falls back to the cap when the clip never reports a length", () => {
-    expect(slideLength(NaN)).toBe(12);
-    expect(slideLength(0)).toBe(12);
-    expect(slideLength(Infinity)).toBe(12);
-  });
-});
-
-describe("step", () => {
-  it("moves forward and wraps from the last slide to the first", () => {
-    expect(step(0, 5, 1)).toBe(1);
-    expect(step(4, 5, 1)).toBe(0);
-  });
-
-  it("moves back and wraps from the first slide to the last", () => {
-    expect(step(0, 5, -1)).toBe(4);
-  });
-});
+import { activeSlide, barFill, nearestStop, reelPosition, stopFor, streamMode } from "@/lib/reel";
 
 describe("streamMode", () => {
   it("uses hls.js wherever Media Source exists, even when the browser claims native HLS", () => {
@@ -43,5 +15,43 @@ describe("streamMode", () => {
 
   it("falls back to the mp4 when neither can play it", () => {
     expect(streamMode({ mse: false, native: "" })).toBe("mp4");
+  });
+});
+
+describe("the scroll-driven reel", () => {
+  it("maps the pinned scroll onto the slides, first to last", () => {
+    expect(reelPosition(0, 5)).toBe(0);
+    expect(reelPosition(0.5, 5)).toBe(2);
+    expect(reelPosition(1, 5)).toBe(4);
+  });
+
+  it("never runs past either end", () => {
+    expect(reelPosition(-0.2, 5)).toBe(0);
+    expect(reelPosition(1.3, 5)).toBe(4);
+  });
+
+  it("shows the slide the scroll is nearest", () => {
+    expect(activeSlide(0.4, 5)).toBe(0);
+    expect(activeSlide(0.6, 5)).toBe(1);
+    expect(activeSlide(4, 5)).toBe(4);
+  });
+
+  it("fills each bar as the scroll moves onto its slide", () => {
+    // At the first slide only the first bar is full.
+    expect([0, 1, 2].map((i) => barFill(0, i))).toEqual([1, 0, 0]);
+    // Halfway to the second slide, its bar is half full.
+    expect([0, 1, 2].map((i) => barFill(0.5, i))).toEqual([1, 0.5, 0]);
+    // At the last slide every bar is full.
+    expect([0, 1, 2, 3, 4].map((i) => barFill(4, i))).toEqual([1, 1, 1, 1, 1]);
+  });
+
+  it("rests on a slide, never between two", () => {
+    expect(nearestStop(0.1, 5)).toBe(0);
+    expect(nearestStop(0.2, 5)).toBe(0.25);
+    expect(nearestStop(0.9, 5)).toBe(1);
+  });
+
+  it("knows where each slide sits in the pinned scroll", () => {
+    expect([0, 1, 2, 3, 4].map((i) => stopFor(i, 5))).toEqual([0, 0.25, 0.5, 0.75, 1]);
   });
 });

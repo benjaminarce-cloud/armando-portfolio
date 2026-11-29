@@ -461,6 +461,14 @@
     transform-origin: left center;
   }
 
+  .reel-count,
+  .reel-hint {
+    flex: none;
+    font-size: 12px;
+    color: var(--color-mute);
+    font-variant-numeric: tabular-nums;
+  }
+
   .reel-pause {
     min-height: 44px;
     padding: 0 4px;

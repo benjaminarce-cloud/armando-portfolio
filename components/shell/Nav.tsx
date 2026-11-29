@@ -11,9 +11,9 @@ import Link from "@/components/shell/TransitionLink";
  *
  * Counts come in from the layout's data so they never go stale.
  *
- * At the top of a page the row sits clear over whatever is there (the reel, on
- * Home); once the page moves it takes a black backing, so a page's title never
- * slides under the links.
+ * At the top of a page, and all the while the home reel holds the screen, the
+ * row sits clear over what is there; once the page moves on it takes a black
+ * backing, so a page's title never slides under the links.
  */
 export default function Nav({ counts }: { counts: { work: number; bts: number } }) {
   const pathname = usePathname();
@@ -23,7 +23,13 @@ export default function Nav({ counts }: { counts: { work: number; bts: number } 
   useEffect(() => {
     const el = bar.current;
     if (!el) return;
-    const update = () => el.toggleAttribute("data-solid", window.scrollY > 8);
+    // Clear while the home reel still fills the screen behind it (it holds
+    // the screen for several scrolls), solid once the page has moved on.
+    const update = () => {
+      const reel = document.querySelector(".reel");
+      const overReel = reel ? reel.getBoundingClientRect().bottom > el.offsetHeight : false;
+      el.toggleAttribute("data-solid", window.scrollY > 8 && !overReel);
+    };
     update();
     window.addEventListener("scroll", update, { passive: true });
     return () => window.removeEventListener("scroll", update);

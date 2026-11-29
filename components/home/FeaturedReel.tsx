@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { getLenis } from "@/components/shell/SmoothScroll";
 import Link from "@/components/shell/TransitionLink";
-import { gsap, prefersReducedMotion, SplitText, useGSAP } from "@/lib/gsap";
+import { gsap, prefersReducedMotion, ScrollTrigger, SplitText, useGSAP } from "@/lib/gsap";
 import { aspect } from "@/lib/ratio";
+import { activeSlide, barFill, nearestStop, reelPosition, stopFor, streamMode } from "@/lib/reel";
 import { useMedia } from "@/lib/useMedia";
-import { slideLength, step, streamMode } from "@/lib/reel";
 
 export type ReelSlide = {
   project: string;
@@ -18,42 +19,47 @@ export type ReelSlide = {
   src: string;
 };
 
+/** How long a new slide waits before opening its stream, so a fast scroll past it costs nothing. */
+const ATTACH_DELAY_MS = 140;
+
 /**
  * The Top 5, full screen, one at a time — the way This Was Major opens.
  *
+ * The reel holds the screen while the page scrolls: scrolling moves from one
+ * film to the next rather than moving the page, the bars along the foot fill
+ * as it goes, and when the scroll stops it settles on the nearest film. After
+ * the fifth, the page lets go and carries on to the clients. A bar, or ← and
+ * →, scrolls straight to its film.
+ *
  * Each film plays at its own shape, fitted to the screen on black, so a 4:3
  * piece is never cut down to fill a widescreen. The name of the piece sits
- * over it in the display face, what it is on the left, the year on the right,
- * and five bars along the foot mark where the reel is and let you jump.
+ * over it in the display face, what it is on the left, the year on the right.
  *
- * A slide lasts as long as its clip, capped at twelve seconds (lib/reel.ts).
  * Films stream adaptively (HLS) through hls.js wherever the browser has Media
  * Source, natively where it has none (older iPhones), and fall back to the
- * plain mp4 if neither works (lib/reel.ts, streamMode). Only the slide on
+ * plain mp4 if neither works (lib/reel.ts, streamMode). Only the film on
  * screen has a video element, so the reel never holds more than one stream
- * open.
- *
- * The reel pauses while the tab is hidden and has a pause button, since
- * moving content that changes on its own must be stoppable. With reduced
- * motion it starts paused and slides change without the crossfade.
+ * open. The film loops while it is up; Pause stops it, and reduced motion
+ * starts paused.
  */
 export default function FeaturedReel({ slides }: { slides: ReelSlide[] }) {
   const scope = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const fill = useRef<(HTMLSpanElement | null)[]>([]);
-  const progress = useRef<gsap.core.Tween | null>(null);
+  const trigger = useRef<ScrollTrigger | null>(null);
   const [index, setIndex] = useState(0);
+  const indexRef = useRef(0);
+  const count = slides.length;
   // Reduced motion starts paused; a visitor's own choice always wins.
   const reduced = useMedia("(prefers-reduced-motion: reduce)");
   const [userPaused, setUserPaused] = useState<boolean | null>(null);
   const paused = userPaused ?? reduced;
   const pausedRef = useRef(paused);
 
-  // The reel waits for the opener to lift, so the first film is not half over
-  // before anyone can see it. With no opener this visit it starts at once.
+  // The first film buffers under the opener; it starts from the top once the
+  // opener has lifted. With no opener on screen it starts at once.
   const [ready, setReady] = useState(false);
   const slide = slides[index];
-  const go = useCallback((next: number) => setIndex(next), []);
 
   useEffect(() => {
     const start = () => setReady(true);
@@ -65,11 +71,70 @@ export default function FeaturedReel({ slides }: { slides: ReelSlide[] }) {
     return () => window.removeEventListener("mando:intro-done", start);
   }, []);
 
-  // The first film buffers under the opener; once it lifts, start it from the top.
   useEffect(() => {
     const el = video.current;
     if (ready && el && el.currentTime > 0.1) el.currentTime = 0;
   }, [ready]);
+
+  // Pin the reel and let the scroll move through it.
+  useGSAP(
+    () => {
+      const section = scope.current;
+      if (!section) return;
+      const paint = (progress: number) => {
+        const position = reelPosition(progress, count);
+        fill.current.forEach((bar, i) => bar && gsap.set(bar, { scaleX: barFill(position, i) }));
+        const next = activeSlide(position, count);
+        if (next !== indexRef.current) {
+          indexRef.current = next;
+          setIndex(next);
+        }
+      };
+      const st = ScrollTrigger.create({
+        trigger: section,
+        start: "top top",
+        end: () => `+=${window.innerHeight * (count - 1)}`,
+        pin: true,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => paint(self.progress),
+      });
+      trigger.current = st;
+      paint(st.progress);
+
+      // When the scroll comes to rest inside the reel, settle on a film.
+      const settle = () => {
+        if (!st.isActive) return;
+        const stop = nearestStop(st.progress, count);
+        const y = st.start + stop * (st.end - st.start);
+        if (Math.abs(window.scrollY - y) < 2) return;
+        const lenis = getLenis();
+        if (lenis) lenis.scrollTo(y, { duration: 0.6 });
+        else window.scrollTo({ top: y, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+      };
+      ScrollTrigger.addEventListener("scrollEnd", settle);
+      return () => {
+        ScrollTrigger.removeEventListener("scrollEnd", settle);
+        st.kill();
+        trigger.current = null;
+      };
+    },
+    { scope, dependencies: [count] }
+  );
+
+  /** Scroll to film `i`. */
+  const goTo = useCallback(
+    (i: number) => {
+      const st = trigger.current;
+      if (!st) return;
+      const target = Math.min(count - 1, Math.max(0, i));
+      const y = st.start + stopFor(target, count) * (st.end - st.start);
+      const lenis = getLenis();
+      if (lenis) lenis.scrollTo(y, { duration: 1 });
+      else window.scrollTo({ top: y, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+    },
+    [count]
+  );
 
   // Attach the stream to the one video on screen.
   useEffect(() => {
@@ -94,30 +159,33 @@ export default function FeaturedReel({ slides }: { slides: ReelSlide[] }) {
     };
 
     el.muted = true;
-    const mse = typeof window.MediaSource !== "undefined" || "ManagedMediaSource" in window;
-    const mode = streamMode({ mse, native: el.canPlayType("application/vnd.apple.mpegurl") });
-    if (mode === "mp4") fallback();
-    else if (mode === "native") native();
-    else {
-      import("hls.js")
-        .then(({ default: Hls }) => {
-          if (cancelled) return;
-          if (!Hls.isSupported()) return el.canPlayType("application/vnd.apple.mpegurl") ? native() : fallback();
-          const h = new Hls({ capLevelToPlayerSize: true, startLevel: -1 });
-          hls = h;
-          h.on(Hls.Events.ERROR, (_e, data) => {
-            if (data.fatal) {
-              h.destroy();
-              hls = null;
-              fallback();
-            }
-          });
-          h.loadSource(slide.stream);
-          h.attachMedia(el);
-          play();
-        })
-        .catch(fallback);
-    }
+    const attach = setTimeout(() => {
+      const mse = typeof window.MediaSource !== "undefined" || "ManagedMediaSource" in window;
+      const mode = streamMode({ mse, native: el.canPlayType("application/vnd.apple.mpegurl") });
+      if (mode === "mp4") fallback();
+      else if (mode === "native") native();
+      else {
+        import("hls.js")
+          .then(({ default: Hls }) => {
+            if (cancelled) return;
+            if (!Hls.isSupported()) return el.canPlayType("application/vnd.apple.mpegurl") ? native() : fallback();
+            const h = new Hls({ capLevelToPlayerSize: true, startLevel: -1 });
+            hls = h;
+            h.on(Hls.Events.ERROR, (_e, data) => {
+              if (data.fatal) {
+                h.destroy();
+                hls = null;
+                fallback();
+              }
+            });
+            h.loadSource(slide.stream);
+            h.attachMedia(el);
+            play();
+          })
+          .catch(fallback);
+      }
+    }, ATTACH_DELAY_MS);
+
     // Only the native stream failing sends it to the mp4: hls.js reports its
     // own fatal errors above, and a failed mp4 has nowhere further to go.
     const onError = () => {
@@ -127,6 +195,7 @@ export default function FeaturedReel({ slides }: { slides: ReelSlide[] }) {
 
     return () => {
       cancelled = true;
+      clearTimeout(attach);
       el.removeEventListener("error", onError);
       hls?.destroy();
       el.removeAttribute("src");
@@ -134,92 +203,46 @@ export default function FeaturedReel({ slides }: { slides: ReelSlide[] }) {
     };
   }, [slide.stream, slide.src]);
 
-  // The bar for this slide fills over the slide's length, then the reel moves on.
-  const startProgress = useCallback(
-    (duration: number) => {
-      const bar = fill.current[index];
-      if (!bar) return;
-      progress.current?.kill();
-      fill.current.forEach((b, i) => b && gsap.set(b, { scaleX: i < index ? 1 : 0 }));
-      progress.current = gsap.to(bar, {
-        scaleX: 1,
-        duration: slideLength(duration),
-        ease: "none",
-        paused: pausedRef.current,
-        onComplete: () => go(step(index, slides.length, 1)),
-      });
-    },
-    [index, go, slides.length]
-  );
-
-  // The slide starts timed at the cap; when the clip reports its length the
-  // running bar is retimed in place rather than restarted, so a stream that
-  // takes a moment to load does not stretch the slide.
-  useEffect(() => {
-    if (!ready) return;
-    startProgress(NaN);
-    const el = video.current;
-    if (!el) return;
-    const onMeta = () => {
-      const length = slideLength(el.duration);
-      if (progress.current && progress.current.duration() !== length) progress.current.duration(length);
-    };
-    el.addEventListener("loadedmetadata", onMeta);
-    if (el.readyState >= 1) onMeta();
-    return () => el.removeEventListener("loadedmetadata", onMeta);
-  }, [startProgress, ready]);
-
   // Pause and resume: the button, and a hidden tab.
   useEffect(() => {
     pausedRef.current = paused;
     const el = video.current;
-    if (paused) {
-      progress.current?.pause();
-      el?.pause();
-    } else {
-      progress.current?.resume();
-      el?.play().catch(() => {});
-    }
+    if (paused) el?.pause();
+    else if (el?.getAttribute("src") || el?.currentSrc) el.play().catch(() => {});
   }, [paused]);
 
   useEffect(() => {
     const onVis = () => {
-      if (document.hidden) {
-        progress.current?.pause();
-        video.current?.pause();
-      } else if (!paused) {
-        progress.current?.resume();
-        video.current?.play().catch(() => {});
-      }
+      if (document.hidden) video.current?.pause();
+      else if (!paused) video.current?.play().catch(() => {});
     };
     document.addEventListener("visibilitychange", onVis);
     return () => document.removeEventListener("visibilitychange", onVis);
   }, [paused]);
 
-  // ← and → move the reel while it is on screen.
+  // ← and → move through the reel while it holds the screen.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const box = scope.current?.getBoundingClientRect();
-      if (!box || box.bottom < 0 || box.top > window.innerHeight) return;
-      if (e.key === "ArrowRight") go(step(index, slides.length, 1));
-      if (e.key === "ArrowLeft") go(step(index, slides.length, -1));
+      if (e.metaKey || e.ctrlKey || e.altKey || !trigger.current?.isActive) return;
+      if (e.key === "ArrowRight") goTo(indexRef.current + 1);
+      if (e.key === "ArrowLeft") goTo(indexRef.current - 1);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [index, go, slides.length]);
+  }, [goTo]);
 
-  // A new slide: the picture fades up and the name rises out of its line.
+  // A new film: the picture fades up and the name rises out of its line.
   useGSAP(
     () => {
       if (prefersReducedMotion()) return;
-      gsap.fromTo(".reel-media", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, ease: "power2.out" });
-      gsap.fromTo(".reel-side", { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.6, delay: 0.15, ease: "power3.out" });
+      gsap.fromTo(".reel-media", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: "power2.out" });
+      gsap.fromTo(".reel-side", { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.5, delay: 0.1, ease: "power3.out" });
       SplitText.create(".reel-label", {
         type: "chars",
         mask: "chars",
         autoSplit: true,
         onSplit: (self) =>
-          gsap.from(self.chars, { yPercent: 105, duration: 0.8, ease: "power4.out", stagger: 0.03 }),
+          gsap.from(self.chars, { yPercent: 105, duration: 0.7, ease: "power4.out", stagger: 0.03 }),
       });
     },
     { scope, dependencies: [index], revertOnUpdate: true }
@@ -232,6 +255,7 @@ export default function FeaturedReel({ slides }: { slides: ReelSlide[] }) {
           ref={video}
           poster={slide.poster}
           muted
+          loop
           playsInline
           preload="auto"
           aria-hidden="true"
@@ -241,9 +265,7 @@ export default function FeaturedReel({ slides }: { slides: ReelSlide[] }) {
 
       <div className="reel-scrim" aria-hidden="true" />
 
-      {/* Announced only once the visitor has stopped the reel: a caption that
-          changed on its own every twelve seconds would talk over everything. */}
-      <div className="reel-copy" aria-live={paused ? "polite" : "off"}>
+      <div className="reel-copy" aria-live="polite">
         <p key={`c-${slide.project}`} className="reel-side reel-context">{slide.context}</p>
         {/* Keyed per slide: the letter split rewrites this element's text, so
             React is never asked to update a node GSAP has replaced. */}
@@ -259,25 +281,27 @@ export default function FeaturedReel({ slides }: { slides: ReelSlide[] }) {
       </div>
 
       <div className="reel-foot">
+        <span className="reel-count meta" aria-hidden="true">
+          {String(index + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
+        </span>
         <div className="reel-bars">
           {slides.map((s, i) => (
             <button
               key={s.project}
               type="button"
               className="reel-bar"
-              aria-label={`${s.label}${i === index ? " (playing)" : ""}`}
+              aria-label={`${s.label}${i === index ? " (showing)" : ""}`}
               aria-current={i === index}
-              onClick={() => go(i)}
+              onClick={() => goTo(i)}
             >
               <span className="reel-bar-fill" ref={(el) => void (fill.current[i] = el)} />
             </button>
           ))}
         </div>
-        <button
-          type="button"
-          className="reel-pause"
-          onClick={() => setUserPaused(!paused)}
-        >
+        <span className="reel-hint meta" aria-hidden="true">
+          Scroll
+        </span>
+        <button type="button" className="reel-pause" onClick={() => setUserPaused(!paused)}>
           {paused ? "Play" : "Pause"}
         </button>
       </div>
