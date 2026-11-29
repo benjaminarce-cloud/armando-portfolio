@@ -27,10 +27,11 @@ export type ReelSlide = {
  * and five bars along the foot mark where the reel is and let you jump.
  *
  * A slide lasts as long as its clip, capped at twelve seconds (lib/reel.ts).
- * Films stream adaptively (HLS): Safari plays the stream itself, other
- * browsers through hls.js, loaded only when needed; anything that fails falls
- * back to the plain mp4. Only the slide on screen has a video element, so the
- * reel never holds more than one stream open.
+ * Films stream adaptively (HLS) through hls.js wherever the browser has Media
+ * Source, natively where it has none (older iPhones), and fall back to the
+ * plain mp4 if neither works (lib/reel.ts, streamMode). Only the slide on
+ * screen has a video element, so the reel never holds more than one stream
+ * open.
  *
  * The reel pauses while the tab is hidden and has a pause button, since
  * moving content that changes on its own must be stoppable. With reduced
@@ -241,7 +242,9 @@ export default function FeaturedReel({ slides }: { slides: ReelSlide[] }) {
 
       <div className="reel-scrim" aria-hidden="true" />
 
-      <div className="reel-copy" aria-live="polite">
+      {/* Announced only once the visitor has stopped the reel: a caption that
+          changed on its own every twelve seconds would talk over everything. */}
+      <div className="reel-copy" aria-live={paused ? "polite" : "off"}>
         <p key={`c-${slide.project}`} className="reel-side reel-context">{slide.context}</p>
         {/* Keyed per slide: the letter split rewrites this element's text, so
             React is never asked to update a node GSAP has replaced. */}
