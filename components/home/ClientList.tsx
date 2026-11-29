@@ -1,8 +1,9 @@
 "use client";
 
-import Link from "@/components/shell/TransitionLink";
 import { useRef, useState } from "react";
+import Link from "@/components/shell/TransitionLink";
 import { gsap, useGSAP } from "@/lib/gsap";
+import { aspect } from "@/lib/ratio";
 import { POINTER_DESKTOP, useMedia } from "@/lib/useMedia";
 
 export type ClientListItem = {
@@ -11,20 +12,17 @@ export type ClientListItem = {
   count: number;
   preview?: string;
   poster?: string;
+  ratio?: string;
 };
 
-// How far in each label starts, in vw, so the list steps across the page
-// instead of lining up — the Claude Design board's own margins.
-const INDENT = [0, 22, 6, 14, 2, 30, 10, 18];
-
 /**
- * Who he has made work with, set as large as the page allows.
+ * Who he has made work with: one row per client, the name in the display face
+ * and how many projects there are, each opening Work filtered to that client.
  *
- * On a desktop, pointing at a name brings up that client's work under the
- * cursor: one small video that follows the pointer and changes source as you
- * move down the list, so the list reads as a reel. It is one element, not one
- * per name, so hovering down the list never opens more than one stream. Touch
- * screens and reduced motion get the list alone.
+ * On a desktop, pointing at a name brings up that client's work beside the
+ * cursor — one small video, at the clip's own shape so a vertical spot is not
+ * cut down to a landscape box — and it follows the pointer down the list.
+ * Touch screens and reduced motion get the list alone.
  */
 export default function ClientList({ items }: { items: ClientListItem[] }) {
   const scope = useRef<HTMLDivElement>(null);
@@ -36,9 +34,8 @@ export default function ClientList({ items }: { items: ClientListItem[] }) {
     () => {
       const el = float.current;
       if (!el || !enabled) return;
-
-      const x = gsap.quickTo(el, "x", { duration: 0.6, ease: "power3.out" });
-      const y = gsap.quickTo(el, "y", { duration: 0.6, ease: "power3.out" });
+      const x = gsap.quickTo(el, "x", { duration: 0.55, ease: "power3.out" });
+      const y = gsap.quickTo(el, "y", { duration: 0.55, ease: "power3.out" });
       const move = (e: PointerEvent) => {
         x(e.clientX);
         y(e.clientY);
@@ -50,21 +47,22 @@ export default function ClientList({ items }: { items: ClientListItem[] }) {
   );
 
   const current = active === null ? null : items[active];
+  const showing = enabled && current?.preview;
 
   return (
     <div ref={scope} className="clients" onPointerLeave={() => setActive(null)}>
       <ul className="clients-list">
         {items.map((item, i) => (
-          <li key={item.id} style={{ marginLeft: `${INDENT[i % INDENT.length]}vw` }}>
+          <li key={item.id}>
             <Link
-              href={`/work#${item.id}`}
-              className={`client-name label ${i % 2 === 1 ? "hollow" : ""}`}
+              href={`/work?client=${item.id}`}
+              className="client-row"
               onPointerEnter={() => setActive(i)}
               onFocus={() => setActive(i)}
               onBlur={() => setActive(null)}
             >
-              {item.label}
-              <sup className="client-count">{item.count}</sup>
+              <span className="client-name display">{item.label}</span>
+              <span className="client-count meta">{String(item.count).padStart(2, "0")}</span>
             </Link>
           </li>
         ))}
@@ -72,19 +70,12 @@ export default function ClientList({ items }: { items: ClientListItem[] }) {
 
       <div
         ref={float}
-        className={`client-float ${enabled && current?.preview ? "is-on" : ""}`}
+        className={`client-float ${showing ? "is-on" : ""}`}
+        style={{ aspectRatio: aspect(current?.ratio ?? "4:3") }}
         aria-hidden="true"
       >
-        {enabled && current?.preview ? (
-          <video
-            key={current.preview}
-            src={current.preview}
-            poster={current.poster}
-            autoPlay
-            muted
-            loop
-            playsInline
-          />
+        {showing ? (
+          <video key={current.preview} src={current.preview} poster={current.poster} autoPlay muted loop playsInline />
         ) : null}
       </div>
     </div>

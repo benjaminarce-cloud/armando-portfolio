@@ -71,6 +71,8 @@ export default function Loader() {
       document.body.style.overflow = "";
       getLenis()?.start();
       go("gone");
+      // The home reel waits for this before it starts its first film.
+      window.dispatchEvent(new Event("mando:intro-done"));
     };
     if (prefersReducedMotion()) {
       gsap.to(el, { autoAlpha: 0, duration: 0.3, onComplete: finish });
