@@ -1,6 +1,5 @@
 import Link from "@/components/shell/TransitionLink";
 import Clipping from "@/components/press/Clipping";
-import DuneLines from "@/components/shell/DuneLines";
 import SplitLabel from "@/components/work/SplitLabel";
 import { article, climb, quotes } from "@/lib/press";
 
@@ -40,7 +39,6 @@ export default function PressPage() {
       </section>
 
       <section className="press-climb">
-        <DuneLines />
         <div className="frame press-climb-inner">
           <SplitLabel text="The climb" className="press-climb-title" />
           <p className="meta press-climb-note">As {article.outlet} reported it.</p>

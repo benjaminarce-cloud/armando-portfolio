@@ -1,45 +1,39 @@
+import Mark from "@/components/scorpions/Mark";
 import { socials } from "@/lib/socials";
 
 export const EMAIL = "a.mando.film@gmail.com";
 
 /**
- * The bottom of every page, and the site's contact.
- *
- * There is no contact page: the address is the whole of it, so it is set as
- * large as the labels on the work and sits under every page. Nav's "Contact"
- * scrolls here from wherever you are.
- *
- * `scorpion` is where the footer's one scorpion crawls (components/scorpions).
- * It is passed in from the layout so this stays a server component.
+ * The foot of every page, and the site's contact. The address is set large —
+ * it is the one thing on the site that asks something of the visitor — and
+ * everything else sits in one thin row under it.
  */
-export default function SiteFooter({ scorpion }: { scorpion?: React.ReactNode }) {
+export default function SiteFooter() {
   return (
     <footer id="contact" className="footer">
-      <div className="frame">
-        <a href={`mailto:${EMAIL}`} className="footer-email label">
+      <div className="footer-contact">
+        <p className="footer-ask">Contact</p>
+        <a href={`mailto:${EMAIL}`} className="footer-email display">
           {EMAIL}
         </a>
-
-        <div className="footer-row">
-          <ul className="footer-socials">
-            {socials.map((s) => (
-              <li key={s.name}>
-                <a href={s.href} target="_blank" rel="noreferrer" className="footer-social">
-                  <span>{s.name}</span>
-                  <span className="footer-handle">{s.handle}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="footer-base">
-          <span>© 2026 Armando Aguilar</span>
-          <span>Mexicali — San Diego</span>
-        </div>
       </div>
 
-      {scorpion ? <div className="footer-scorpion">{scorpion}</div> : null}
+      <div className="footer-row">
+        <span className="footer-legal">
+          <Mark size={18} />
+          © 2026 Armando Aguilar
+        </span>
+        <ul className="footer-socials">
+          {socials.map((s) => (
+            <li key={s.name}>
+              <a href={s.href} target="_blank" rel="noreferrer">
+                {s.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <span className="footer-place">Mexicali — San Diego</span>
+      </div>
     </footer>
   );
 }

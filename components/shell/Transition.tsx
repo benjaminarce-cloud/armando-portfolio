@@ -8,31 +8,29 @@ import { nextWipePhase, popCovers, type WipeEvent, type WipePhase } from "@/lib/
 
 const TransitionContext = createContext<{ go: (href: string) => void }>({ go: () => {} });
 
-/** Navigate with the dune wipe. */
+/** Navigate with the panel wipe. */
 export const useTransitionRouter = () => useContext(TransitionContext);
 
-// The overlay is 160vw wide: a dune edge 30vw deep on either side of a solid
-// 100vw middle. These are its x positions, in vw, for each state.
-const OFF_RIGHT = 100;
-const COVERING = -30;
-const OFF_LEFT = -160;
+// The panel's vertical position, as a share of its own height, for each
+// state: waiting below the screen, covering it, gone off the top.
+const BELOW = 100;
+const COVERING = 0;
+const ABOVE = -100;
 const SWEEP = 0.5;
 
-const vw = (n: number) => (n * window.innerWidth) / 100;
-
 /**
- * The page-to-page transition: a dune sweeps in from the right, the route
- * changes behind it, and it carries on off to the left.
+ * The page-to-page transition: a black panel rises over the page, the route
+ * changes behind it, and it carries on up and away.
  *
  * The overlay lives in the root layout, so it survives the route change it is
  * covering. Scroll is reset under it (smooth scroll included) — except on back
  * and forward, which keep the position the browser restores — and every
- * ScrollTrigger is re-measured against the new page before the dune leaves, so
+ * ScrollTrigger is re-measured against the new page before the panel leaves, so
  * the pinned labels never measure a page that has gone. A link to an anchor on
  * another page lands on the anchor, not the top.
  *
  * Reduced motion gets a 150ms fade instead of the sweep. If a route somehow
- * never changes after the cover (a cancelled navigation), the dune leaves
+ * never changes after the cover (a cancelled navigation), the panel leaves
  * anyway after a second rather than sitting over the page.
  */
 export default function TransitionProvider({ children }: { children: React.ReactNode }) {
@@ -78,12 +76,12 @@ export default function TransitionProvider({ children }: { children: React.React
       gsap.killTweensOf(el);
       const done = () => {
         send("uncovered");
-        gsap.set(el, { x: vw(OFF_RIGHT), autoAlpha: 0 });
+        gsap.set(el, { yPercent: BELOW, autoAlpha: 0 });
       };
       if (prefersReducedMotion()) {
         gsap.to(el, { autoAlpha: 0, duration: 0.15, onComplete: done });
       } else {
-        gsap.to(el, { x: vw(OFF_LEFT), duration: SWEEP, ease: "power3.inOut", onComplete: done });
+        gsap.to(el, { yPercent: ABOVE, duration: SWEEP, ease: "power3.inOut", onComplete: done });
       }
     };
 
@@ -95,7 +93,7 @@ export default function TransitionProvider({ children }: { children: React.React
     // An anchor on the new page. For the first few frames after the route
     // commits, ScrollTrigger is still re-measuring — pins and split labels are
     // briefly reverted and the page is shorter — so a single jump lands short.
-    // Keep the dune down and re-aim each frame until the anchor holds still at
+    // Keep the panel down and re-aim each frame until the anchor holds still at
     // the top, then sweep off; any correction happens under the cover.
     let frames = 0;
     let steady = 0;
@@ -144,24 +142,24 @@ export default function TransitionProvider({ children }: { children: React.React
       };
 
       if (prefersReducedMotion()) {
-        gsap.set(el, { x: vw(COVERING) });
+        gsap.set(el, { yPercent: COVERING });
         gsap.to(el, { autoAlpha: 1, duration: 0.15, onComplete: arrive });
       } else {
-        gsap.set(el, { autoAlpha: 1, x: vw(OFF_RIGHT) });
-        gsap.to(el, { x: vw(COVERING), duration: SWEEP, ease: "power3.inOut", onComplete: arrive });
+        gsap.set(el, { autoAlpha: 1, yPercent: BELOW });
+        gsap.to(el, { yPercent: COVERING, duration: SWEEP, ease: "power3.inOut", onComplete: arrive });
       }
     },
     [router, uncover]
   );
 
-  // The new page has rendered under the dune.
+  // The new page has rendered under the panel.
   useEffect(() => {
     shown.current = pathname;
     if (phase.current === "covered") send("routeChanged");
     if (phase.current === "uncovering") uncover();
   }, [pathname, uncover]);
 
-  // Back and forward: the browser has already swapped the page, so the dune
+  // Back and forward: the browser has already swapped the page, so the panel
   // appears over it at once and only sweeps off.
   useEffect(() => {
     const onPop = () => {
@@ -171,7 +169,7 @@ export default function TransitionProvider({ children }: { children: React.React
       hash.current = "";
       restoring.current = true;
       gsap.killTweensOf(el);
-      gsap.set(el, { autoAlpha: 1, x: vw(COVERING) });
+      gsap.set(el, { autoAlpha: 1, yPercent: COVERING });
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -180,18 +178,7 @@ export default function TransitionProvider({ children }: { children: React.React
   return (
     <TransitionContext.Provider value={{ go }}>
       {children}
-      <div ref={overlay} className="wipe" aria-hidden="true">
-        <svg viewBox="0 0 160 100" preserveAspectRatio="none">
-          <path
-            className="wipe-back"
-            d="M24 0 C 12 12, 30 24, 16 38 S 28 62, 12 76 S 22 92, 18 100 L 146 100 C 132 88, 150 74, 138 60 S 152 34, 140 22 S 148 6, 144 0 Z"
-          />
-          <path
-            className="wipe-front"
-            d="M30 0 C 20 16, 36 28, 24 44 S 34 68, 22 82 S 30 96, 27 100 L 136 100 C 124 84, 140 70, 128 54 S 142 30, 130 16 S 136 4, 134 0 Z"
-          />
-        </svg>
-      </div>
+      <div ref={overlay} className="wipe" aria-hidden="true" />
     </TransitionContext.Provider>
   );
 }
