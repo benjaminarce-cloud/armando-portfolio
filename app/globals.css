@@ -33,7 +33,8 @@
   --muted: rgb(22 22 22 / 0.5);
   --rule: rgb(22 22 22 / 0.14);
   --well: #e3e1dc;
-  --veil: rgb(239 238 234 / 0.72);
+  --veil: rgb(239 238 234 / 0.4);
+  --halo: rgb(239 238 234 / 0.85);
   --grain: var(--grain-dark);
   color-scheme: light;
 }
@@ -44,7 +45,8 @@
   --muted: rgb(236 235 231 / 0.5);
   --rule: rgb(236 235 231 / 0.14);
   --well: #181818;
-  --veil: rgb(13 13 13 / 0.66);
+  --veil: rgb(13 13 13 / 0.58);
+  --halo: rgb(13 13 13 / 0.8);
   --grain: var(--grain-light);
   color-scheme: dark;
 }
@@ -277,6 +279,9 @@
      line varies by under half a percent with the date). */
   .home-stack {
     --home-text: 14px;
+    /* A soft halo in the page's colour keeps the column readable over the
+       reel without veiling the whole film. */
+    text-shadow: 0 0 14px var(--halo), 0 0 3px var(--halo);
   }
 
   .home-mark {
@@ -291,6 +296,8 @@
 
   .home-time {
     font-size: var(--home-text);
+    color: var(--fg);
+    opacity: 0.88;
   }
 
   .home-time {
