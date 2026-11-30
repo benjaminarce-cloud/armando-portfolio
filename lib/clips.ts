@@ -77,7 +77,8 @@ export const clips: Clip[] = [
 
   // Aztec basketball — the season
   clip("season-trailer-2526", "Season Trailer, '25–26", "4:3"),
-  clip("season-trailer-2425", "Season Trailer, '24–25", "16:9"),
+  // A 1424×1072 picture pillarboxed inside 1920×1080 (cropdetect, Nov 2026).
+  cropped(clip("season-trailer-2425", "Season Trailer, '24–25", "16:9"), "c_crop,w_0.7417,h_0.9926,g_center", "89:67"),
   cropped(clip("its-just-basketball", "It's Just Basketball", "4:3"), "c_crop,w_0.75,h_1.0,g_center", "1:1"),
   clip("march-madness", "March Madness", "4:5"),
   clip("nevada-shootaround", "Nevada Shootaround", "9:16"),

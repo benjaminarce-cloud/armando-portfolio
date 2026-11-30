@@ -52,6 +52,13 @@ describe("crops", () => {
     expect(clipBySlug("its-just-basketball").ratio).toBe("1:1");
   });
 
+  it("crops the '24–25 season trailer out of the bars it sits in, now that it is a tile of its own", () => {
+    // Measured with ffmpeg cropdetect: a 1424×1072 picture inside 1920×1080.
+    const { src, poster } = clipSources(clipBySlug("season-trailer-2425"));
+    for (const url of [src, poster]) expect(url).toContain("c_crop,w_0.7417,h_0.9926,g_center/");
+    expect(clipBySlug("season-trailer-2425").ratio).toBe("89:67");
+  });
+
   it("leaves clips without bars alone", () => {
     const { src } = clipSources(clipBySlug("cash-app-bait-house"));
     expect(src).not.toContain("c_crop");
