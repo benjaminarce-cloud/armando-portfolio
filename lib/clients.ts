@@ -20,6 +20,7 @@ export type ClientId =
   | "kendra-scott"
   | "nascar"
   | "ncaa"
+  | "fifa"
   | "sdsu-athletics"
   | "also";
 
@@ -32,6 +33,7 @@ export const clients: Client[] = [
   { id: "kendra-scott", label: "Kendra Scott", line: "Texas gameday" },
   { id: "nascar", label: "NASCAR", line: "San Diego, official livestream" },
   { id: "ncaa", label: "NCAA", line: "Golf championships" },
+  { id: "fifa", label: "FIFA", line: "World Cup" },
   { id: "sdsu-athletics", label: "SDSU Athletics", line: "Volleyball, soccer, softball, track and field" },
   { id: "also", label: "Also", line: "" },
 ];

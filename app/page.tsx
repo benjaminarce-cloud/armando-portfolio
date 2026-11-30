@@ -6,8 +6,9 @@ import { PAGES } from "@/lib/minimal";
 
 /**
  * Home, the way supreme.com's is: one column in the middle of the page —
- * the name, who he is, San Diego's date and time — and under it the four
- * places, centred. Behind it, the showreel the first site opened on.
+ * MANDO, then "mando" in the small type (he goes by Mando, not his full
+ * name), San Diego's date and time — and under it the four places, centred.
+ * Behind it, the showreel the first site opened on.
  */
 export default function Page() {
   const reel = clipSources(clipBySlug("intro-hero"));
@@ -16,7 +17,7 @@ export default function Page() {
       <Reel poster={reel.poster} stream={reel.stream} src={reel.src} />
       <div className="home-stack">
         <h1 className="home-mark mark">Mando</h1>
-        <p className="home-name">Armando Aguilar</p>
+        <p className="home-name">mando</p>
         <p className="home-time">
           <Clock />
         </p>

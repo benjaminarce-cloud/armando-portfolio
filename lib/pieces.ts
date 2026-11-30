@@ -31,8 +31,19 @@ export type Piece = {
 
 export type PhotoItem = { slug: string; project: string; alt: string };
 
-/** The sections of Work, in order; it opens on the first. Photo follows them. */
-export const SECTIONS: ClientId[] = ["sdsu-basketball", "cash-app", "ncaa", "nfl", "kendra-scott", "sdsu-athletics", "also"];
+/**
+ * The sections of Work, in order; it opens on the first. Photo follows them.
+ * FIFA (the World Cup Final, a section of its own at his ask) sits with the
+ * other big leagues, between NCAA and NFL.
+ */
+export const SECTIONS: ClientId[] = ["sdsu-basketball", "cash-app", "ncaa", "fifa", "nfl", "kendra-scott", "sdsu-athletics", "also"];
+
+/**
+ * Photos of Armando himself, kept out of the Photo section at his ask: the
+ * NASCAR frames that came back from his weekend as livestream cam op show him
+ * working, not his photography. They stay in the project's record.
+ */
+export const OF_HIM = new Set(["nascar-000000010025-5", "nascar-img-7072-9", "nascar-img-6877-5", "nascar-img-6878"]);
 
 /** Pieces that lead their section, in this order, ahead of everything else. */
 const FIRST: string[] = ["miles-byrd", "march-madness", "color-grades"];
@@ -57,7 +68,6 @@ const NAMES: Record<string, { title?: string; slug?: string }> = {
   "strictly-week-7": { title: "Strictly Run Club, Week Seven" },
   "strictly-fall-recap": { title: "Strictly Run Club, Fall '25 Recap" },
   "track-25": { title: "Track & Field Portraits" },
-  "jazz-dump": { title: "Jazz" },
 };
 
 const work = () => projects.filter((p) => p.slug !== "reel");
@@ -97,12 +107,12 @@ export const piecesIn = (section: ClientId): Piece[] => pieces().filter((p) => p
 
 export const pieceBySlug = (slug: string): Piece | undefined => pieces().find((p) => p.slug === slug);
 
-/** Every photograph in the work, once, in project order. */
+/** Every photograph in the work, once, in project order, except the ones of him. */
 export function photos(): PhotoItem[] {
   const seen = new Set<string>();
   return work().flatMap((p) =>
     p.media
-      .filter((m) => m.kind === "photo" && !seen.has(m.slug) && seen.add(m.slug))
+      .filter((m) => m.kind === "photo" && !OF_HIM.has(m.slug) && !seen.has(m.slug) && seen.add(m.slug))
       .map((m) => ({ slug: m.slug, project: p.slug, alt: p.subject ? `${p.title}, ${p.subject}` : p.title }))
   );
 }

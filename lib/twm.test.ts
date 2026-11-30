@@ -7,7 +7,7 @@ import { projectBySlug } from "@/lib/projects";
 import { aspect, ratioOf } from "@/lib/ratio";
 
 describe("clients", () => {
-  it("lists NCAA where Blenders was, in the agreed order", () => {
+  it("lists NCAA where Blenders was, then FIFA, in the agreed order", () => {
     expect(clients.map((c) => c.label)).toEqual([
       "SDSU Basketball",
       "NFL",
@@ -15,6 +15,7 @@ describe("clients", () => {
       "Kendra Scott",
       "NASCAR",
       "NCAA",
+      "FIFA",
       "SDSU Athletics",
       "Also",
     ]);

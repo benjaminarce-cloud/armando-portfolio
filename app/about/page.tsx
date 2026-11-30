@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { article, climb, quotes } from "@/lib/press";
+import { article, climb } from "@/lib/press";
 import { photoSources } from "@/lib/projects";
 import { aspect, ratioOf } from "@/lib/ratio";
 
@@ -15,8 +15,8 @@ const FRAMES = [
 
 /**
  * About: who he is in one line, a strip of him at work, and what The Daily
- * Aztec printed — the article, his words from it, and the path it reports.
- * Small type, one narrow column, nothing more.
+ * Aztec printed — the article and the path it reports. Small type, one
+ * narrow column, nothing more. He goes by Mando here, not his full name.
  */
 export default function AboutPage() {
   return (
@@ -36,9 +36,9 @@ export default function AboutPage() {
 
       <div className="about-body">
         <p>
-          Armando Aguilar. Videographer, editor, photographer.
+          Mando. Videographer, editor, photographer.
           <br />
-          Mexicali — San Diego.
+          Based in San Diego. Will travel.
         </p>
 
         <section aria-labelledby="about-press">
@@ -50,22 +50,6 @@ export default function AboutPage() {
               {article.headline}
             </a>
           </p>
-        </section>
-
-        <section aria-labelledby="about-words">
-          <h2 id="about-words" className="meta about-head">
-            in his words
-          </h2>
-          <ul className="about-quotes">
-            {quotes.map((q) => (
-              <li key={q.text}>
-                <figure>
-                  <blockquote>“{q.text}”</blockquote>
-                  <figcaption>{q.about.toLowerCase()}</figcaption>
-                </figure>
-              </li>
-            ))}
-          </ul>
         </section>
 
         <section aria-labelledby="about-climb">

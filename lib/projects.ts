@@ -220,7 +220,7 @@ export const projects: Project[] = [
   {
     slug: "world-cup-final",
     title: "World Cup Final",
-    client: "also",
+    client: "fifa",
     subject: "New York City",
     year: 2026,
     kind: "video",
@@ -792,14 +792,17 @@ export const projects: Project[] = [
 
   {
     slug: "dumps",
-    title: "Dumps",
+    title: "Jazz",
     client: "also",
     subject: "Personal",
     year: 2026,
     kind: "video",
     role: DIRECTOR,
-    cover: "perso-dump",
-    media: video("perso-dump", "jazz-dump"),
+    // Two personal dumps came in (dumppersoo.mov, jazzdump.mov), cut from the
+    // same photos in the same order, so side by side they read as one film
+    // twice. Armando: "jazz video is repeated". Only his jazz cut stays.
+    cover: "jazz-dump",
+    media: video("jazz-dump"),
   },
 ];
 

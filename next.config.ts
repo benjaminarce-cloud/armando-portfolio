@@ -61,6 +61,8 @@ const nextConfig: NextConfig = {
       ),
       { source: "/work/reel", destination: "/", permanent: false },
       { source: "/work/bill-walton-classic", destination: "/work", permanent: false },
+      // The second personal dump is gone; its old address lands on the one that stayed.
+      { source: "/work/jazz-dump", destination: "/work/dumps", permanent: false },
       ...Object.entries(filmToProject).map(([film, project]) => ({
         source: `/video/${film}`,
         destination: `/work/${project}`,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pieceBySlug, pieces, piecesIn, photos, SECTIONS } from "@/lib/pieces";
+import { OF_HIM, pieceBySlug, pieces, piecesIn, photos, SECTIONS } from "@/lib/pieces";
 import { projects } from "@/lib/projects";
 
 describe("every film is its own piece", () => {
@@ -48,6 +48,13 @@ describe("Armando's names", () => {
     expect(pieceBySlug("soccer")).toMatchObject({ title: "Aztec Women's Soccer Media Day", subject: "Soccer" });
   });
 
+  it("shows the jazz film once: the personal dumps are one tile, his jazz cut", () => {
+    const personal = pieces().filter((p) => p.project === "dumps");
+    expect(personal.map((p) => p.clip)).toEqual(["jazz-dump"]);
+    expect(pieceBySlug("dumps")).toMatchObject({ title: "Jazz", client: "also" });
+    expect(pieceBySlug("jazz-dump")).toBeUndefined();
+  });
+
   it("drops the Bill Walton Classic", () => {
     expect(pieceBySlug("bill-walton-classic")).toBeUndefined();
     expect(projects.some((p) => p.slug === "bill-walton-classic")).toBe(false);
@@ -56,7 +63,12 @@ describe("Armando's names", () => {
 
 describe("sections", () => {
   it("open on SDSU Basketball and run in the agreed order", () => {
-    expect(SECTIONS).toEqual(["sdsu-basketball", "cash-app", "ncaa", "nfl", "kendra-scott", "sdsu-athletics", "also"]);
+    expect(SECTIONS).toEqual(["sdsu-basketball", "cash-app", "ncaa", "fifa", "nfl", "kendra-scott", "sdsu-athletics", "also"]);
+  });
+
+  it("give the World Cup Final a FIFA section of its own", () => {
+    expect(piecesIn("fifa").map((p) => p.slug)).toEqual(["world-cup-final"]);
+    expect(piecesIn("also").some((p) => p.slug === "world-cup-final")).toBe(false);
   });
 
   it("put Beyond the Jersey and March Madness at the top of SDSU Basketball", () => {
@@ -73,8 +85,15 @@ describe("sections", () => {
 });
 
 describe("the photo section", () => {
-  it("holds every photograph from the work, once", () => {
+  it("holds every photograph from the work, once, except the ones of him", () => {
     const stills = projects.flatMap((p) => p.media.filter((m) => m.kind === "photo").map((m) => m.slug));
-    expect(photos().map((p) => p.slug).sort()).toEqual([...new Set(stills)].sort());
+    const expected = [...new Set(stills)].filter((s) => !OF_HIM.has(s));
+    expect(photos().map((p) => p.slug).sort()).toEqual(expected.sort());
+  });
+
+  it("leaves out the photos of Armando himself (the NASCAR cam-op frames)", () => {
+    expect([...OF_HIM].sort()).toEqual(["nascar-000000010025-5", "nascar-img-6877-5", "nascar-img-6878", "nascar-img-7072-9"]);
+    const shown = new Set(photos().map((p) => p.slug));
+    for (const s of OF_HIM) expect(shown.has(s), s).toBe(false);
   });
 });

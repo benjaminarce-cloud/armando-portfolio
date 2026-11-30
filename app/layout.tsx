@@ -29,8 +29,8 @@ const mark = Bowlby_One({
 });
 
 export const metadata: Metadata = {
-  title: "Mando — Armando Aguilar",
-  description: "Armando Aguilar. Videographer, editor, photographer. San Diego.",
+  title: "Mando",
+  description: "Mando. Videographer, editor, photographer. Based in San Diego.",
 };
 
 export default function RootLayout({
