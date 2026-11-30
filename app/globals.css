@@ -1199,35 +1199,30 @@
     object-fit: cover;
   }
 
-  /* Black multiplied over the wall: black stays black, white lets the wall
-     through. The shapes inside are white, so they are the windows. */
-  .loader-knockout {
+  /* A window: black, twice the screen in each direction so it still covers
+     it when shrunk to half, with the shape cut out of the middle. */
+  .loader-hole {
     position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    background: #000;
-    mix-blend-mode: multiply;
-  }
-
-  .loader-scorpion,
-  .loader-word {
-    grid-area: 1 / 1;
-    color: #fff;
+    left: -50%;
+    top: -50%;
+    width: 200%;
+    height: 200%;
+    pointer-events: none;
     will-change: transform, opacity;
   }
 
-  .loader-scorpion svg {
+  .loader-hole > svg {
     display: block;
-    width: min(62vw, 64vh);
-    height: auto;
+    width: 100%;
+    height: 100%;
   }
 
-  .loader-word {
-    font-size: min(52vw, 78vh);
-    line-height: 0.8;
-    padding-top: 0.06em;
+  .loader-hole-word {
     opacity: 0;
+  }
+
+  .loader-hole-word text {
+    font-size: min(52vw, 78vh);
   }
 
   .loader-top,

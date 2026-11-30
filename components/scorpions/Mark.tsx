@@ -6,25 +6,14 @@
  * forward, tail arched up one side — the way an agency's mark sits in its
  * nav. It inherits the text colour, so it works on any ground.
  */
-export default function Mark({
-  size = 28,
-  className = "",
-  weight = 1,
-}: {
-  size?: number;
-  className?: string;
-  /** Thickens the lines, for the opener where the scorpion is a window onto the work. */
-  weight?: number;
-}) {
+/**
+ * The scorpion's shapes alone, in a 100-unit box, for use inside another SVG
+ * (the opener cuts its window from them). `color` paints lines and fills.
+ */
+export function ScorpionPaths({ color = "currentColor", weight = 1 }: { color?: string; weight?: number }) {
   return (
-    <svg
-      className={className}
-      width={size}
-      height={size}
-      viewBox="0 0 100 100"
-      aria-hidden="true"
-    >
-      <g fill="none" stroke="currentColor" strokeLinecap="butt" strokeLinejoin="miter" strokeMiterlimit={8}>
+    <>
+      <g fill="none" stroke={color} strokeLinecap="butt" strokeLinejoin="miter" strokeMiterlimit={8}>
         {/* Legs, four a side, jointed. */}
         <g strokeWidth={2.6 * weight}>
           <path d="M44 36 L34 31 L27 35" />
@@ -44,7 +33,7 @@ export default function Mark({
         {/* The tail, arched up the right side. */}
         <path d="M50 72 L50 80 C50 86 54 90 60 90 C68 90 73 84 73 76 L73 62" strokeWidth={5 * weight} />
       </g>
-      <g fill="currentColor">
+      <g fill={color}>
         {/* Pincers. */}
         <path d="M35 19 L29.5 13 L30 4 L33.5 11 L36.5 12 L37 5 L39 13 L37.5 18 Z" />
         <path d="M65 19 L70.5 13 L70 4 L66.5 11 L63.5 12 L63 5 L61 13 L62.5 18 Z" />
@@ -57,6 +46,23 @@ export default function Mark({
         {/* The sting, hooked back over. */}
         <path d="M70.5 62 L75.5 62 L76 57 C76 53 73 50.5 69.5 50 L71.5 53.5 C72 55.5 71 58 70.5 62 Z" />
       </g>
+    </>
+  );
+}
+
+export default function Mark({
+  size = 28,
+  className = "",
+  weight = 1,
+}: {
+  size?: number;
+  className?: string;
+  /** Thickens the lines. */
+  weight?: number;
+}) {
+  return (
+    <svg className={className} width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
+      <ScorpionPaths weight={weight} />
     </svg>
   );
 }

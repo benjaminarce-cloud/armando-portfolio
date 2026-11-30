@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Mark from "@/components/scorpions/Mark";
+import Mark, { ScorpionPaths } from "@/components/scorpions/Mark";
 import { getLenis } from "@/components/shell/SmoothScroll";
 import { gsap, prefersReducedMotion } from "@/lib/gsap";
 import { displayProgress, openerShapes, targetProgress, type IntroSignals } from "@/lib/intro";
@@ -26,9 +26,9 @@ const CELLS = 48;
  * then the wall fades to the page underneath — Home and its reel, or whichever
  * page the visit started on.
  *
- * The window is a black layer multiplied over the wall: black stays black and
- * the white shapes let the wall through, so the shapes can scale freely on the
- * GPU. It is in the server HTML, so nothing of the page shows before it, and
+ * Each window is a black layer with the shape cut out of it (an SVG mask),
+ * drawn once and grown by transform alone — a blend over the wall would have
+ * to be recomputed every time one of its films drew a frame. It is in the server HTML, so nothing of the page shows before it, and
  * it plays on every full load. Skip (or Esc) goes straight to the fly-through.
  * Reduced motion keeps the count and MANDO still, and ends on a fade.
  */
@@ -36,7 +36,6 @@ export default function Loader({ tiles }: { tiles: MosaicTile[] }) {
   const root = useRef<HTMLDivElement>(null);
   const count = useRef<HTMLSpanElement>(null);
   const bar = useRef<HTMLDivElement>(null);
-  const knockout = useRef<HTMLDivElement>(null);
   const scorpion = useRef<HTMLDivElement>(null);
   const word = useRef<HTMLDivElement>(null);
   const [stage, setStage] = useState<Stage>("loading");
@@ -71,7 +70,7 @@ export default function Loader({ tiles }: { tiles: MosaicTile[] }) {
         .to(chrome, { autoAlpha: 0, duration: 0.3, ease: "power2.out" }, 0)
         .to(scorpion.current, { autoAlpha: 0, duration: 0.3 }, 0)
         .to(word.current, { scale: 7, duration: fly, ease: "expo.in" }, 0)
-        .to(knockout.current, { autoAlpha: 0, duration: 0.45, ease: "power2.in" }, fly * 0.55)
+        .to(word.current, { autoAlpha: 0, duration: 0.45, ease: "power2.in" }, fly * 0.55)
         .to(el, { autoAlpha: 0, duration: 0.6, ease: "power2.out" }, fly + 0.15);
     },
     [go]
@@ -194,13 +193,34 @@ export default function Loader({ tiles }: { tiles: MosaicTile[] }) {
         })}
       </div>
 
-      <div ref={knockout} className="loader-knockout" aria-hidden="true">
-        <div ref={scorpion} className="loader-scorpion">
-          <Mark size={100} weight={1.5} />
-        </div>
-        <div ref={word} className="loader-word display">
-          Mando
-        </div>
+      {/* Each window is a black layer twice the size of the screen with a hole
+          cut in it by an SVG mask. The layer is drawn once; growing it is a
+          transform, so the films underneath never make it redraw. */}
+      <div ref={scorpion} className="loader-hole" aria-hidden="true">
+        <svg>
+          <defs>
+            <mask id="loader-hole-scorpion">
+              <rect width="100%" height="100%" fill="#fff" />
+              <svg width="100%" height="100%" viewBox="-106 -106 312 312">
+                <ScorpionPaths color="#000" weight={1.5} />
+              </svg>
+            </mask>
+          </defs>
+          <rect width="100%" height="100%" fill="#000" mask="url(#loader-hole-scorpion)" />
+        </svg>
+      </div>
+      <div ref={word} className="loader-hole loader-hole-word" aria-hidden="true">
+        <svg>
+          <defs>
+            <mask id="loader-hole-word">
+              <rect width="100%" height="100%" fill="#fff" />
+              <text x="50%" y="50%" textAnchor="middle" dominantBaseline="central" fill="#000" className="display">
+                Mando
+              </text>
+            </mask>
+          </defs>
+          <rect width="100%" height="100%" fill="#000" mask="url(#loader-hole-word)" />
+        </svg>
       </div>
 
       <div className="frame loader-top">
