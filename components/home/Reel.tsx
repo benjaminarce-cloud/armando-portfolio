@@ -6,8 +6,8 @@ import { useMedia } from "@/lib/useMedia";
 
 /**
  * The showreel behind the home page: the film the first site opened on, full
- * screen, muted and looping, under a veil of the page's own colour so MANDO
- * and the list read over it. It's a background, so it fills the screen; the
+ * screen, muted and looping, shown as it is in both themes (only the letters
+ * over it follow the theme). It's a background, so it fills the screen; the
  * film's own shape is kept wherever it is the work itself. It streams
  * adaptively (HLS) through hls.js wherever the browser has Media Source,
  * natively where it has none, and falls back to the plain mp4. With reduced
