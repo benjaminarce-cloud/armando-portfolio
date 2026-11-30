@@ -1,7 +1,6 @@
 import Link from "@/components/shell/TransitionLink";
 import { notFound } from "next/navigation";
 import Breakdown from "@/components/Breakdown";
-import SplitLabel from "@/components/work/SplitLabel";
 import { clientById, isNew } from "@/lib/clients";
 import { projects, projectBySlug } from "@/lib/projects";
 
@@ -53,10 +52,10 @@ export default async function ProjectPage({
   return (
     <article className="project">
       <header className="frame project-head">
-        <Link href={`/work#${client.id}`} className="project-client">
-          {client.label}
+        <Link href={`/work?client=${client.id}`} className="project-client">
+          {client.label.toLowerCase()}
         </Link>
-        <SplitLabel as="h1" text={project.title} className="project-title" />
+        <h1 className="project-title display">{project.title}</h1>
         <div className="project-credit">
           {project.subject ? <p className="project-subject">{project.subject}</p> : null}
           <p className="meta">
@@ -84,8 +83,8 @@ export default async function ProjectPage({
       </div>
 
       <div className="frame project-back">
-        <Link href={`/work#${client.id}`} className="text-link">
-          More for {client.label}
+        <Link href={`/work?client=${client.id}`} className="text-link">
+          more for {client.label.toLowerCase()}
         </Link>
       </div>
     </article>

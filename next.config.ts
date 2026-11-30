@@ -52,6 +52,8 @@ const nextConfig: NextConfig = {
     };
 
     return [
+      // Press became About in the minimal redesign.
+      { source: "/press", destination: "/about", permanent: true },
       ...Object.entries(filmToProject).map(([film, project]) => ({
         source: `/video/${film}`,
         destination: `/work/${project}`,
@@ -66,9 +68,7 @@ const nextConfig: NextConfig = {
       { source: "/video", destination: "/work", permanent: true },
       { source: "/photo", destination: "/work", permanent: true },
       { source: "/me", destination: "/bts", permanent: true },
-      { source: "/about", destination: "/press", permanent: true },
-      { source: "/socials", destination: "/#contact", permanent: true },
-      { source: "/contact", destination: "/#contact", permanent: true },
+      { source: "/socials", destination: "/contact", permanent: true },
     ];
   },
 };

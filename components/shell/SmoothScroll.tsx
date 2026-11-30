@@ -10,7 +10,7 @@ import { gsap, prefersReducedMotion, ScrollTrigger } from "@/lib/gsap";
  *
  * It is created in an effect (it needs the window) and read from several
  * places that are not this component's children in any useful sense — the
- * page transition resets scroll through it, the loader pauses it. A tiny
+ * page transition resets scroll through it. A tiny
  * external store lets any of them subscribe without a context provider and
  * without a state update inside the effect that creates it.
  */

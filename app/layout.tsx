@@ -2,14 +2,10 @@ import "./globals.css";
 import type { Metadata } from "next";
 import { Fragment_Mono, Host_Grotesk, League_Gothic } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
-import SiteFooter from "@/components/SiteFooter";
-import Loader from "@/components/intro/Loader";
 import Nav from "@/components/shell/Nav";
 import SmoothScroll from "@/components/shell/SmoothScroll";
 import TransitionProvider from "@/components/shell/Transition";
-import { journal } from "@/lib/bts";
-import { clients, clientCount } from "@/lib/clients";
-import { boardImages } from "@/lib/mosaic";
+import { THEME_GATE } from "@/lib/minimal";
 
 /**
  * The display face is Humane — the client's choice, from This Was Major — once
@@ -52,11 +48,6 @@ export const metadata: Metadata = {
   description: "Armando Aguilar. Videographer, editor, photographer. San Diego.",
 };
 
-const counts = {
-  work: clients.reduce((n, c) => n + clientCount(c.id), 0),
-  bts: journal.reduce((n, c) => n + c.items.length, 0),
-};
-
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -64,14 +55,17 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${display.variable} ${sans.variable} ${mono.variable}`}
+      // The theme gate writes data-theme before React hydrates.
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_GATE }} />
+      </head>
       <body>
         <SmoothScroll>
-          <Loader images={boardImages()} />
           <TransitionProvider>
-            <Nav counts={counts} />
+            <Nav />
             <main>{children}</main>
-            <SiteFooter />
           </TransitionProvider>
         </SmoothScroll>
         <Analytics />

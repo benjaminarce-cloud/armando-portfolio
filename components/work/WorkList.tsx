@@ -32,7 +32,7 @@ export type WorkFilter = { id: string; label: string; count: number };
  * the same height cap, narrower, never cropped to fit a box.
  *
  * The filter is the query string (/work?client=nfl), so a filtered list can be
- * linked to — the client names on Home open it that way.
+ * linked to — a project page links back to its client that way.
  */
 export function WorkList({ rows, filters, active }: { rows: WorkRow[]; filters: WorkFilter[]; active: string | null }) {
   const shown = active ? rows.filter((r) => r.client.id === active) : rows;

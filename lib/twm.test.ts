@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { journal } from "@/lib/bts";
 import { clients, projectsFor } from "@/lib/clients";
 import { clipBySlug, clips, clipSources } from "@/lib/clips";
-import { featured } from "@/lib/featured";
 import { PHOTO_MANIFEST } from "@/lib/photo-manifest";
 import { projectBySlug } from "@/lib/projects";
 import { aspect, ratioOf } from "@/lib/ratio";
@@ -24,34 +23,6 @@ describe("clients", () => {
   it("files the golf championships under NCAA and Blenders under Also", () => {
     expect(projectsFor("ncaa").map((p) => p.slug)).toContain("ncaa-golf");
     expect(projectsFor("also").map((p) => p.slug)).toContain("chase");
-  });
-});
-
-describe("featured", () => {
-  it("is the Top 5, in order", () => {
-    expect(featured.map((f) => f.project)).toEqual([
-      "cash-app",
-      "miles-byrd",
-      "world-cup-final",
-      "ncaa-golf",
-      "aztec-season",
-    ]);
-    expect(featured.map((f) => f.label.toUpperCase())).toEqual([
-      "CASH APP",
-      "BEYOND THE JERSEY",
-      "WORLD CUP",
-      "NCAA",
-      "MARCH MADNESS",
-    ]);
-  });
-
-  it("plays a clip that belongs to the project it opens", () => {
-    for (const f of featured) {
-      const project = projectBySlug(f.project);
-      expect(project, f.project).toBeDefined();
-      expect(project!.media.some((m) => m.kind === "video" && m.slug === f.clip), f.clip).toBe(true);
-      expect(() => clipBySlug(f.clip)).not.toThrow();
-    }
   });
 });
 

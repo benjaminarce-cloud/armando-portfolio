@@ -3,7 +3,7 @@
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import { getLenis } from "@/components/shell/SmoothScroll";
-import { gsap, prefersReducedMotion, ScrollTrigger, SplitText } from "@/lib/gsap";
+import { gsap, prefersReducedMotion, ScrollTrigger } from "@/lib/gsap";
 import { nextWipePhase, popCovers, type WipeEvent, type WipePhase } from "@/lib/wipe";
 
 const TransitionContext = createContext<{ go: (href: string) => void }>({ go: () => {} });
@@ -11,18 +11,17 @@ const TransitionContext = createContext<{ go: (href: string) => void }>({ go: ()
 /** Navigate with the page fade. */
 export const useTransitionRouter = () => useContext(TransitionContext);
 
-/** What leaves and arrives: the page and its foot. The nav never moves. */
-const PAGE = ["main", ".footer"];
-const OUT = 0.28;
-const IN = 0.7;
+/** What leaves and arrives: the page. The header never moves. */
+const PAGE = ["main"];
+const OUT = 0.3;
+const IN = 0.75;
 
 const page = () => PAGE.map((s) => document.querySelector<HTMLElement>(s)).filter((el) => el !== null);
 
 /**
- * The page-to-page transition. The nav stays exactly where it is — it is the
- * frame, and a frame that blinks reads as a fault — while the page under it
- * fades out, the route changes, and the new page fades up with a short rise,
- * its big title coming up letter by letter out of its own line.
+ * The page-to-page transition: the page slides down and away, the route
+ * changes, and the new page slides down into place from just above. The header
+ * stays where it is — a frame that blinks reads as a fault.
  *
  * Scroll is reset while the page is hidden (smooth scroll included) — except
  * on back and forward, which keep the position the browser restores — and
@@ -80,24 +79,9 @@ export default function TransitionProvider({ children }: { children: React.React
       }
       gsap.fromTo(
         els,
-        { autoAlpha: 0, y: 24 },
+        { autoAlpha: 0, y: -48 },
         { autoAlpha: 1, y: 0, duration: IN, ease: "power3.out", clearProps: "opacity,visibility,transform", onComplete: done }
       );
-      const title = document.querySelector<HTMLElement>("main .page-title");
-      if (title) {
-        SplitText.create(title, {
-          type: "chars",
-          mask: "chars",
-          onSplit: (self) =>
-            gsap.from(self.chars, {
-              yPercent: 105,
-              duration: 0.9,
-              ease: "power4.out",
-              stagger: 0.04,
-              onComplete: () => self.revert(),
-            }),
-        });
-      }
     };
 
     if (restore || !target) {
@@ -155,7 +139,7 @@ export default function TransitionProvider({ children }: { children: React.React
       if (prefersReducedMotion()) {
         gsap.to(els, { autoAlpha: 0, duration: 0.15, onComplete: arrive });
       } else {
-        gsap.to(els, { autoAlpha: 0, y: -12, duration: OUT, ease: "power2.in", onComplete: arrive });
+        gsap.to(els, { autoAlpha: 0, y: 32, duration: OUT, ease: "power2.in", onComplete: arrive });
       }
     },
     [router, uncover]
