@@ -9,7 +9,7 @@ import SmoothScroll from "@/components/shell/SmoothScroll";
 import TransitionProvider from "@/components/shell/Transition";
 import { journal } from "@/lib/bts";
 import { clients, clientCount } from "@/lib/clients";
-import { mosaicTiles } from "@/lib/mosaic";
+import { boardImages } from "@/lib/mosaic";
 
 /**
  * The display face is Humane — the client's choice, from This Was Major — once
@@ -67,7 +67,7 @@ export default function RootLayout({
     >
       <body>
         <SmoothScroll>
-          <Loader tiles={mosaicTiles()} />
+          <Loader images={boardImages()} />
           <TransitionProvider>
             <Nav counts={counts} />
             <main>{children}</main>

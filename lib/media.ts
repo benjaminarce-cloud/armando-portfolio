@@ -60,6 +60,9 @@ export const streamUrl = (id: string, crop?: string) =>
 export const imageUrl = (id: string, w = 1400, crop?: string) =>
   base("image", `f_auto,q_auto,w_${w},c_limit`, `${id}.jpg`, crop);
 
-/** A film as a tile in the opener's mosaic: small and light, since it plays on every load. */
-export const mosaicFilmUrl = (id: string, crop?: string) =>
-  base("video", "f_auto,q_auto:eco,w_360", `${id}.mp4`, crop);
+/**
+ * A square thumbnail for the opener's board, cropped around whatever Cloudinary
+ * finds is the subject. Small, since the board loads on every visit.
+ */
+export const thumbUrl = (id: string, crop?: string) =>
+  base("image", "f_auto,q_auto,c_fill,g_auto,w_320,h_320", `${id}.jpg`, crop);

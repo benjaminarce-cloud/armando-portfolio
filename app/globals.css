@@ -1171,58 +1171,118 @@
     color: var(--color-paper);
   }
 
-  .loader-mosaic {
+  /* The board: twelve by seven split-flap tiles (fewer on smaller screens),
+     with a hairline of black between them. */
+  .loader-board {
     position: absolute;
     inset: 0;
     display: grid;
-    grid-template-columns: repeat(8, minmax(0, 1fr));
-    grid-template-rows: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+    background: #000;
   }
 
-  .loader-tile {
+  .flap {
     position: relative;
+    perspective: 420px;
+    background: #0a0a0a;
+  }
+
+  /* The split across the middle of every tile, as on a real board. */
+  .flap::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(50% - 0.5px);
+    height: 1px;
+    background: rgb(0 0 0 / 0.6);
+    z-index: 3;
+  }
+
+  .flap-half {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 50%;
     overflow: hidden;
+  }
+
+  .flap-top {
+    top: 0;
+  }
+
+  .flap-bottom {
+    bottom: 0;
+  }
+
+  /* Each half shows its half of a whole-tile picture. */
+  .flap-face {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 200%;
+    background-color: #0a0a0a;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+  }
+
+  .flap-top .flap-face {
+    top: 0;
+  }
+
+  .flap-bottom .flap-face {
+    top: -100%;
+  }
+
+  /* The two leaves that move during a flip: the top folds down on its lower
+     edge, the bottom drops into place on its upper edge. */
+  .flap-leaf {
+    z-index: 2;
+    visibility: hidden;
     opacity: 0;
-    transition: opacity 0.6s ease;
+    backface-visibility: hidden;
   }
 
-  .loader-tile.is-in {
-    opacity: 1;
+  .flap-leaf.flap-top {
+    transform-origin: 50% 100%;
   }
 
-  .loader-tile img,
-  .loader-tile video {
+  .flap-leaf.flap-bottom {
+    transform-origin: 50% 0%;
+  }
+
+  .flap-shade {
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  /* A window: black, twice the screen in each direction so it still covers
-     it when shrunk to half, with the shape cut out of the middle. */
-  .loader-hole {
-    position: absolute;
-    left: -50%;
-    top: -50%;
-    width: 200%;
-    height: 200%;
+    background: #000;
+    opacity: 0;
     pointer-events: none;
-    will-change: transform, opacity;
   }
 
-  .loader-hole > svg {
+  /* MANDO: black, a little larger than the screen so it still covers it at
+     its smallest, with the letters cut out. */
+  .loader-word {
+    position: absolute;
+    left: -20%;
+    top: -20%;
+    width: 140%;
+    height: 140%;
+    pointer-events: none;
+    will-change: transform;
+    transform: scale(0.76);
+  }
+
+  .loader-word > svg {
     display: block;
     width: 100%;
     height: 100%;
   }
 
-  .loader-hole-word {
-    opacity: 0;
-  }
-
-  .loader-hole-word text {
-    font-size: min(52vw, 78vh);
+  .loader-word text {
+    font-size: min(60vw, 88vh);
   }
 
   .loader-top,
@@ -1286,10 +1346,23 @@
     transform-origin: left center;
   }
 
+  @media (max-width: 900px) {
+    .loader-board {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      grid-template-rows: repeat(10, minmax(0, 1fr));
+    }
+    .flap:nth-child(n + 81) {
+      display: none;
+    }
+  }
+
   @media (max-width: 640px) {
-    .loader-mosaic {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      grid-template-rows: repeat(12, minmax(0, 1fr));
+    .loader-board {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-rows: repeat(11, minmax(0, 1fr));
+    }
+    .flap:nth-child(n + 67) {
+      display: none;
     }
     .loader-top .meta {
       max-width: 24ch;

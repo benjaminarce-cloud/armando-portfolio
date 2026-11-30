@@ -3,12 +3,11 @@ import {
   CEILING_MS,
   displayProgress,
   FLOOR_MS,
-  openerShapes,
   targetProgress,
 } from "@/lib/intro";
 
-const none = { fonts: false, stills: 0, films: 0 };
-const all = { fonts: true, stills: 1, films: 1 };
+const none = { fonts: false, stills: 0 };
+const all = { fonts: true, stills: 1 };
 
 describe("targetProgress", () => {
   it("is complete once everything has loaded", () => {
@@ -24,10 +23,10 @@ describe("targetProgress", () => {
     expect(targetProgress(none, 0)).toBe(0);
   });
 
-  it("counts the mosaic's stills as most of the load and its films as the rest", () => {
-    expect(targetProgress({ fonts: true, stills: 0, films: 0 }, 0)).toBe(10);
-    expect(targetProgress({ fonts: true, stills: 1, films: 0 }, 0)).toBe(70);
-    expect(targetProgress({ fonts: true, stills: 0.5, films: 0.5 }, 0)).toBe(55);
+  it("counts the board's stills as nearly all of the load", () => {
+    expect(targetProgress({ fonts: true, stills: 0 }, 0)).toBe(10);
+    expect(targetProgress({ fonts: false, stills: 1 }, 0)).toBe(90);
+    expect(targetProgress({ fonts: true, stills: 0.5 }, 0)).toBe(55);
   });
 });
 
@@ -68,24 +67,3 @@ describe("displayProgress", () => {
   });
 });
 
-describe("openerShapes", () => {
-  it("opens on the scorpion alone, small", () => {
-    expect(openerShapes(0)).toEqual({ scorpion: { opacity: 1, scale: 0.55 }, word: { opacity: 0, scale: 0.7 } });
-  });
-
-  it("grows the scorpion to full size by 40", () => {
-    expect(openerShapes(40)).toEqual({ scorpion: { opacity: 1, scale: 1 }, word: { opacity: 0, scale: 0.7 } });
-  });
-
-  it("hands over from the scorpion to MANDO between 40 and 60", () => {
-    const mid = openerShapes(50);
-    expect(mid.scorpion.opacity).toBeCloseTo(0.5);
-    expect(mid.word.opacity).toBeCloseTo(0.5);
-    expect(openerShapes(60)).toEqual({ scorpion: { opacity: 0, scale: 1.5 }, word: { opacity: 1, scale: 1 } });
-  });
-
-  it("zooms MANDO in through to 100", () => {
-    expect(openerShapes(80).word.scale).toBeCloseTo(1.4);
-    expect(openerShapes(100)).toEqual({ scorpion: { opacity: 0, scale: 1.5 }, word: { opacity: 1, scale: 1.8 } });
-  });
-});
