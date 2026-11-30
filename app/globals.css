@@ -271,13 +271,26 @@
     text-align: center;
   }
 
+  /* MANDO is exactly as wide as the date and time under it. Measured: the
+     date line is 12.21em wide in Saira, MANDO is 4.37em in Bowlby One, so
+     MANDO set at 2.79 times the line's size spans the same width (the
+     line varies by under half a percent with the date). */
+  .home-stack {
+    --home-text: 14px;
+  }
+
   .home-mark {
     margin: 0;
-    font-size: clamp(44px, 5.4vw, 80px);
+    font-size: calc(var(--home-text) * 2.794);
   }
 
   .home-name {
-    margin-top: 18px;
+    margin-top: 12px;
+    font-size: var(--home-text);
+  }
+
+  .home-time {
+    font-size: var(--home-text);
   }
 
   .home-time {
