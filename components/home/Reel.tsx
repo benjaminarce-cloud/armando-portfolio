@@ -1,36 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { aspect } from "@/lib/ratio";
+import { useEffect, useRef } from "react";
 import { streamMode } from "@/lib/reel";
 import { useMedia } from "@/lib/useMedia";
 
 /**
- * The showreel at the top of Work — the film the site first opened on — full
- * width, at its own shape, looping. It starts muted (a page can't play sound
- * unasked); the switch under it turns the sound on and off, and starts it if
- * reduced motion had it holding on its poster. It streams adaptively (HLS)
- * through hls.js wherever the browser has Media Source, natively where it has
- * none, and falls back to the plain mp4.
+ * The showreel behind the home page: the film the first site opened on, full
+ * screen, muted and looping, under a veil of the page's own colour so MANDO
+ * and the list read over it. It's a background, so it fills the screen; the
+ * film's own shape is kept wherever it is the work itself. It streams
+ * adaptively (HLS) through hls.js wherever the browser has Media Source,
+ * natively where it has none, and falls back to the plain mp4. With reduced
+ * motion it holds on its poster.
  */
-export default function Showreel({
-  poster,
-  stream,
-  src,
-  ratio,
-}: {
-  poster: string;
-  stream: string;
-  src: string;
-  ratio: string;
-}) {
+export default function Reel({ poster, stream, src }: { poster: string; stream: string; src: string }) {
   const video = useRef<HTMLVideoElement>(null);
   const reduced = useMedia("(prefers-reduced-motion: reduce)");
-  const [sound, setSound] = useState(false);
-  const soundRef = useRef(false);
-  // With reduced motion the film waits on its poster until asked for.
-  const [asked, setAsked] = useState(false);
-  const active = !reduced || asked;
+  const active = !reduced;
 
   useEffect(() => {
     const el = video.current;
@@ -50,7 +36,7 @@ export default function Showreel({
       play();
     };
 
-    el.muted = !soundRef.current;
+    el.muted = true;
     const mse = typeof window.MediaSource !== "undefined" || "ManagedMediaSource" in window;
     const mode = streamMode({ mse, native: el.canPlayType("application/vnd.apple.mpegurl") });
     if (mode === "mp4") fallback();
@@ -89,39 +75,9 @@ export default function Showreel({
     };
   }, [stream, src, active]);
 
-  // Flips the sound without touching the source, so the film never restarts;
-  // the first press under reduced motion is also what starts it.
-  const toggleSound = () => {
-    const el = video.current;
-    if (!el) return;
-    const next = !sound;
-    soundRef.current = next;
-    el.muted = !next;
-    if (!active) setAsked(true);
-    else if (next && el.paused) el.play().catch(() => {});
-    setSound(next);
-  };
-
   return (
-    <>
-    <div className="showreel">
-      <video
-        ref={video}
-        poster={poster}
-        muted
-        loop
-        playsInline
-        preload="auto"
-        aria-label="Showreel"
-        style={{ aspectRatio: aspect(ratio) }}
-      />
+    <div className="home-reel" aria-hidden="true">
+      <video ref={video} poster={poster} muted loop playsInline preload="auto" />
     </div>
-    <div className="frame showreel-foot meta">
-      <span>reel</span>
-      <button type="button" className="showreel-sound" onClick={toggleSound} aria-pressed={sound}>
-        {sound ? "sound off" : "sound on"}
-      </button>
-    </div>
-    </>
   );
 }

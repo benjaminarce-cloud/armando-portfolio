@@ -50,7 +50,6 @@ export default function AboutPage() {
               {article.headline}
             </a>
           </p>
-          <p className="meta">by {article.byline}</p>
         </section>
 
         <section aria-labelledby="about-words">

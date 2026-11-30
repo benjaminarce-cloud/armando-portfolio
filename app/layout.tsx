@@ -1,6 +1,6 @@
 import "./globals.css";
 import type { Metadata } from "next";
-import { Saira } from "next/font/google";
+import { Bowlby_One, Saira } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import Nav from "@/components/shell/Nav";
 import SmoothScroll from "@/components/shell/SmoothScroll";
@@ -20,6 +20,14 @@ const saira = Saira({
   display: "swap",
 });
 
+/** MANDO alone is set in Bowlby One: heavy, compact capitals, Armando's pick. */
+const mark = Bowlby_One({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-mark-face",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   title: "Mando — Armando Aguilar",
   description: "Armando Aguilar. Videographer, editor, photographer. San Diego.",
@@ -31,7 +39,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={saira.variable}
+      className={`${saira.variable} ${mark.variable}`}
       // The theme gate writes data-theme before React hydrates.
       suppressHydrationWarning
     >

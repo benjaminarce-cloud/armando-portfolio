@@ -17,7 +17,7 @@ export default function Nav() {
 
   return (
     <header className="frame site-head">
-      <Link href="/" className="site-mark display" aria-label="Mando, home">
+      <Link href="/" className="site-mark mark" aria-label="Mando, home">
         Mando
       </Link>
       <nav className="site-nav" aria-label="Main">

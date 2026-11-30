@@ -54,6 +54,13 @@ const nextConfig: NextConfig = {
     return [
       // Press became About in the minimal redesign.
       { source: "/press", destination: "/about", permanent: true },
+      // Photo sets are no longer pages of their own: every photograph is in
+      // Work's photo section. The showreel moved to Home; Bill Walton left.
+      ...["tecs-on-film", "nascar", "jaelan-phillips", "matthew-stafford", "graduation", "aztec-stills", "juun", "35mm", "studio", "weight-room"].map(
+        (slug) => ({ source: `/work/${slug}`, destination: "/work?client=photo", permanent: false })
+      ),
+      { source: "/work/reel", destination: "/", permanent: false },
+      { source: "/work/bill-walton-classic", destination: "/work", permanent: false },
       ...Object.entries(filmToProject).map(([film, project]) => ({
         source: `/video/${film}`,
         destination: `/work/${project}`,

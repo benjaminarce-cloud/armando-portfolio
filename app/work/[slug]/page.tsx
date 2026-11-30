@@ -2,66 +2,47 @@ import Link from "@/components/shell/TransitionLink";
 import { notFound } from "next/navigation";
 import Breakdown from "@/components/Breakdown";
 import { clientById, isNew } from "@/lib/clients";
-import { projects, projectBySlug } from "@/lib/projects";
+import { pieceBySlug, pieces, SECTIONS } from "@/lib/pieces";
+import { projectBySlug } from "@/lib/projects";
 
 export function generateStaticParams() {
-  return projects.map((p) => ({ slug: p.slug }));
+  return pieces().map((p) => ({ slug: p.slug }));
 }
 
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const project = projectBySlug(slug);
-  return { title: project ? `${project.title} — Mando` : "Mando" };
+  const piece = pieceBySlug(slug);
+  return { title: piece ? `${piece.title} — Mando` : "Mando" };
 }
 
 /**
- * One shoot, whole.
- *
- * The masthead says who it was for, what it was, and what he did on it, with
- * the title set the size of the labels on Work. Then the work, and the way
- * back to its client's chapter. There is no next/previous: Work is the way
- * around the site, and a rail at the foot of a forty-frame gallery would be
- * pretending otherwise.
+ * One film, alone: who it was for, what it is, what he did on it, then the
+ * film at its own shape, and the way back to its section. A project's notes
+ * travel with its main film only.
  */
-export default async function ProjectPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function PiecePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const project = projectBySlug(slug);
-  if (!project) notFound();
+  const piece = pieceBySlug(slug);
+  const project = piece ? projectBySlug(piece.project) : undefined;
+  if (!piece || !project) notFound();
 
-  const client = clientById(project.client);
-  const counts = project.media.reduce(
-    (acc, m) => ({ ...acc, [m.kind]: acc[m.kind] + 1 }),
-    { video: 0, photo: 0 }
-  );
-  const slate = [
-    counts.video > 0 ? `${counts.video} ${counts.video === 1 ? "film" : "films"}` : null,
-    counts.photo > 0 ? `${counts.photo} ${counts.photo === 1 ? "frame" : "frames"}` : null,
-  ]
-    .filter(Boolean)
-    .join(", ");
-  const notes = project.note ? (Array.isArray(project.note) ? project.note : [project.note]) : [];
+  const client = clientById(piece.client);
+  const back = piece.client === SECTIONS[0] ? "/work" : `/work?client=${piece.client}`;
+  const notes = piece.main && project.note ? (Array.isArray(project.note) ? project.note : [project.note]) : [];
+  const film = { ...project, cover: piece.clip, media: [{ kind: "video" as const, slug: piece.clip }] };
 
   return (
     <article className="project">
       <header className="frame project-head">
-        <Link href={`/work?client=${client.id}`} className="project-client">
+        <Link href={back} className="project-client">
           {client.label.toLowerCase()}
         </Link>
-        <h1 className="project-title display">{project.title}</h1>
+        <h1 className="project-title display">{piece.title}</h1>
         <div className="project-credit">
-          {project.subject ? <p className="project-subject">{project.subject}</p> : null}
+          {piece.subject ? <p className="project-subject">{piece.subject}</p> : null}
           <p className="meta">
-            {project.role}, {project.year}
-            {slate ? ` — ${slate}` : ""}
-            {isNew(project) ? <span className="new-mark project-new">New</span> : null}
+            {piece.role}, {piece.year}
+            {piece.main && isNew(project) ? <span className="new-mark project-new">New</span> : null}
           </p>
         </div>
 
@@ -71,7 +52,7 @@ export default async function ProjectPage({
           </p>
         ))}
 
-        {project.link ? (
+        {piece.main && project.link ? (
           <a href={project.link.href} target="_blank" rel="noreferrer" className="text-link project-link">
             {project.link.label}
           </a>
@@ -79,11 +60,11 @@ export default async function ProjectPage({
       </header>
 
       <div className="frame project-work">
-        <Breakdown project={project} />
+        <Breakdown project={film} />
       </div>
 
       <div className="frame project-back">
-        <Link href={`/work?client=${client.id}`} className="text-link">
+        <Link href={back} className="text-link">
           more for {client.label.toLowerCase()}
         </Link>
       </div>

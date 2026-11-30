@@ -85,7 +85,7 @@ export const projects: Project[] = [
   // for Aztec basketball, and the Complex cut that joins the Cash App shoot.
   {
     slug: "maryland",
-    title: "Maryland",
+    title: "Maryland Recap",
     client: "sdsu-basketball",
     drop: "2026-12",
     subject: "Aztec Basketball — Pregame and Recap",
@@ -98,7 +98,7 @@ export const projects: Project[] = [
 
   {
     slug: "players-era",
-    title: "Players Era",
+    title: "Players Era Teaser",
     client: "sdsu-basketball",
     drop: "2026-12",
     subject: "Aztec Basketball",
@@ -111,7 +111,7 @@ export const projects: Project[] = [
 
   {
     slug: "cash-app",
-    title: "Cash App",
+    title: "Cash App Activation Recap",
     client: "cash-app",
     drop: "2026-12",
     subject: "Lightning Lake Bait House — Los Angeles",
@@ -124,7 +124,7 @@ export const projects: Project[] = [
 
   {
     slug: "usc",
-    title: "USC",
+    title: "USC Slow Mo Highlights",
     client: "sdsu-basketball",
     drop: "2026-12",
     subject: "Aztec Basketball — Game Cine",
@@ -137,7 +137,7 @@ export const projects: Project[] = [
 
   {
     slug: "gladden",
-    title: "Gladden",
+    title: "Colorado Pregame",
     client: "sdsu-basketball",
     drop: "2026-12",
     subject: "Aztec Basketball",
@@ -177,7 +177,7 @@ export const projects: Project[] = [
   // The November drop.
   {
     slug: "kendra-scott",
-    title: "Kendra Scott",
+    title: "Kendra Scott Campaign Spot",
     client: "kendra-scott",
     drop: "2026-11",
     subject: "Texas Gameday",
@@ -190,7 +190,7 @@ export const projects: Project[] = [
 
   {
     slug: "game-one",
-    title: "Game One",
+    title: "Fullerton",
     client: "sdsu-basketball",
     drop: "2026-11",
     subject: "Aztec Basketball — Pregame",
@@ -201,24 +201,12 @@ export const projects: Project[] = [
     media: video("pregame-game-one"),
   },
 
-  {
-    slug: "bill-walton-classic",
-    title: "Bill Walton Classic",
-    client: "sdsu-basketball",
-    drop: "2026-11",
-    subject: "Aztec Basketball — Pregame",
-    year: 2026,
-    kind: "video",
-    role: DIRECTOR,
-    cover: "pregame-bill-walton",
-    media: video("pregame-bill-walton"),
-  },
 
   // From the October drop: its finished intro had been left where the old
   // rough cut sat, two-thirds of the way down the wall.
   {
     slug: "volleyball",
-    title: "Volleyball",
+    title: "Volleyball Media Day",
     client: "sdsu-athletics",
     drop: "2026-10",
     subject: "Aztec Volleyball",
@@ -243,7 +231,7 @@ export const projects: Project[] = [
 
   {
     slug: "cam-ward",
-    title: "Cam Ward",
+    title: "Cam Ward Camp",
     client: "nfl",
     subject: "Under Armour QB Academy",
     year: 2025,
@@ -351,7 +339,7 @@ export const projects: Project[] = [
 
   {
     slug: "blackout",
-    title: "Blackout at Viejas",
+    title: "Blackout Promo",
     client: "sdsu-basketball",
     drop: "2026-09",
     subject: "Aztec Basketball — Trailer",
@@ -390,10 +378,10 @@ export const projects: Project[] = [
 
   {
     slug: "soccer",
-    title: "Soccer",
+    title: "Aztec Women's Soccer Media Day",
     client: "sdsu-athletics",
     drop: "2026-10",
-    subject: "Aztec Women's Soccer — Media Day",
+    subject: "Soccer",
     year: 2026,
     kind: "video",
     role: DIRECTOR,
@@ -415,7 +403,7 @@ export const projects: Project[] = [
 
   {
     slug: "aztec-season",
-    title: "Aztec Basketball",
+    title: "Intro Video 2025",
     client: "sdsu-basketball",
     subject: "The Season",
     year: 2026,
@@ -492,7 +480,7 @@ export const projects: Project[] = [
 
   {
     slug: "suit-state",
-    title: "Suit State",
+    title: "Suits",
     client: "sdsu-basketball",
     subject: "Aztec Basketball",
     year: 2026,
