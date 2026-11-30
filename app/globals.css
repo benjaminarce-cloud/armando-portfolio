@@ -33,8 +33,6 @@
   --muted: rgb(22 22 22 / 0.5);
   --rule: rgb(22 22 22 / 0.14);
   --well: #e3e1dc;
-  --halo: rgb(239 238 234 / 0.85);
-  --edge: rgb(239 238 234 / 0.95);
   --grain: var(--grain-dark);
   color-scheme: light;
 }
@@ -45,8 +43,6 @@
   --muted: rgb(236 235 231 / 0.5);
   --rule: rgb(236 235 231 / 0.14);
   --well: #181818;
-  --halo: rgb(13 13 13 / 0.8);
-  --edge: rgb(13 13 13 / 0.9);
   --grain: var(--grain-light);
   color-scheme: dark;
 }
@@ -219,8 +215,11 @@
     top: 10px;
     right: var(--gutter);
     z-index: 10;
-    /* It sits over the reel too, so it gets the letters' edge. */
-    filter: drop-shadow(0 0 1px var(--edge)) drop-shadow(0 0 3px var(--halo));
+    /* It sits over the reel, so it gets a small round plate of the page. */
+    border-radius: 50%;
+    background-color: var(--bg);
+    background-image: var(--grain);
+    background-size: 180px 180px;
   }
 
   .page-label {
@@ -239,8 +238,9 @@
     isolation: isolate;
     min-height: 100svh;
     display: flex;
+    align-items: center;
     justify-content: center;
-    padding: 20svh var(--gutter) 64px;
+    padding: 64px var(--gutter);
     overflow: hidden;
   }
 
@@ -258,11 +258,18 @@
     object-fit: cover;
   }
 
+  /* Everything on Home sits on one small card of the page itself, grain and
+     all, in the middle of the film: the film plays untouched around it, and
+     the theme turns the card and its letters light or dark. */
   .home-stack {
     display: inline-flex;
     flex-direction: column;
     align-items: stretch;
+    padding: 16px 18px 10px;
     text-align: center;
+    background-color: var(--bg);
+    background-image: var(--grain);
+    background-size: 180px 180px;
   }
 
   /* MANDO is exactly as wide as the date and time under it. Measured: the
@@ -271,10 +278,6 @@
      line varies by under half a percent with the date). */
   .home-stack {
     --home-text: 14px;
-    /* The reel plays untouched in both themes; the theme changes only the
-       letters. A tight edge in the opposite colour keeps them readable over
-       any frame without tinting the film. */
-    text-shadow: 0 0 1px var(--edge), 0 0 2px var(--edge), 0 0 6px var(--halo);
   }
 
   .home-mark {
@@ -283,14 +286,12 @@
   }
 
   .home-name {
-    margin-top: 12px;
+    margin-top: 10px;
     font-size: var(--home-text);
   }
 
   .home-time {
     font-size: var(--home-text);
-    color: var(--fg);
-    opacity: 0.88;
   }
 
   .home-time {
@@ -300,8 +301,9 @@
   }
 
   .home-list {
-    margin: 56px 0 0;
-    padding: 0;
+    margin: 18px 0 0;
+    padding: 10px 0 0;
+    border-top: 1px solid var(--rule);
     list-style: none;
     text-align: center;
   }
@@ -309,7 +311,7 @@
   .home-list a {
     display: inline-flex;
     align-items: center;
-    min-height: 30px;
+    min-height: 26px;
     transition: color 0.2s ease;
   }
 
