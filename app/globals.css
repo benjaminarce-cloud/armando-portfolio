@@ -210,18 +210,6 @@
     height: 16px;
   }
 
-  .home-toggle {
-    position: fixed;
-    top: 10px;
-    right: var(--gutter);
-    z-index: 10;
-    /* It sits over the reel, so it gets a small round plate of the page. */
-    border-radius: 50%;
-    background-color: var(--bg);
-    background-image: var(--grain);
-    background-size: 180px 180px;
-  }
-
   .page-label {
     margin: 0;
     padding-block: clamp(10px, 1.4vw, 20px) 18px;
@@ -238,18 +226,31 @@
     isolation: isolate;
     min-height: 100svh;
     display: flex;
-    align-items: center;
     justify-content: center;
-    padding: 64px var(--gutter);
+    padding: 20svh var(--gutter) 64px;
     overflow: hidden;
   }
 
-  /* The reel behind the home page, shown as it is, with nothing over it. */
+  /* Home is the film, the same in both themes: the reel full screen under a
+     light, neutral darkening (deepest behind the column, lightest at the
+     edges), with the column set in white on it. No tint, no grain, no card. */
+  .home {
+    --on-film: #f2f1ed;
+    color: var(--on-film);
+  }
+
   .home-reel {
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: var(--bg);
+    background: #0d0d0d;
+  }
+
+  .home-reel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 70% 60% at 50% 38%, rgb(0 0 0 / 0.42), rgb(0 0 0 / 0.18) 75%);
   }
 
   .home-reel video {
@@ -258,18 +259,11 @@
     object-fit: cover;
   }
 
-  /* Everything on Home sits on one small card of the page itself, grain and
-     all, in the middle of the film: the film plays untouched around it, and
-     the theme turns the card and its letters light or dark. */
   .home-stack {
     display: inline-flex;
     flex-direction: column;
     align-items: stretch;
-    padding: 16px 18px 10px;
     text-align: center;
-    background-color: var(--bg);
-    background-image: var(--grain);
-    background-size: 180px 180px;
   }
 
   /* MANDO is exactly as wide as the date and time under it. Measured: the
@@ -286,24 +280,20 @@
   }
 
   .home-name {
-    margin-top: 10px;
-    font-size: var(--home-text);
-  }
-
-  .home-time {
+    margin-top: 12px;
     font-size: var(--home-text);
   }
 
   .home-time {
     min-height: 1.6em;
-    color: var(--muted);
+    font-size: var(--home-text);
+    color: rgb(242 241 237 / 0.72);
     font-variant-numeric: tabular-nums;
   }
 
   .home-list {
-    margin: 18px 0 0;
-    padding: 10px 0 0;
-    border-top: 1px solid var(--rule);
+    margin: 56px 0 0;
+    padding: 0;
     list-style: none;
     text-align: center;
   }
@@ -311,12 +301,12 @@
   .home-list a {
     display: inline-flex;
     align-items: center;
-    min-height: 26px;
+    min-height: 30px;
     transition: color 0.2s ease;
   }
 
   .home-list a:hover {
-    color: var(--muted);
+    color: rgb(242 241 237 / 0.72);
     text-decoration: underline;
     text-underline-offset: 4px;
   }

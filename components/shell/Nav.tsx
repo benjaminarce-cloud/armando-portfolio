@@ -6,13 +6,14 @@ import Link from "@/components/shell/TransitionLink";
 import { PAGES } from "@/lib/minimal";
 
 /**
- * The header. Home has none — the home page is itself the menu — only the
- * theme switch in the corner. Every other page gets one thin line: MANDO back
- * home on the left, the four places and the switch on the right.
+ * The header. Home has none: the home page is itself the menu, and it looks
+ * the same in both themes, so the theme switch lives in this header only.
+ * Every other page gets one thin line: MANDO back home on the left, the four
+ * places and the switch on the right.
  */
 export default function Nav() {
   const pathname = usePathname();
-  if (pathname === "/") return <ThemeToggle className="home-toggle" />;
+  if (pathname === "/") return null;
   const on = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   return (
