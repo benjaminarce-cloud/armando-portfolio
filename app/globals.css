@@ -5,15 +5,15 @@
 
    Two grounds, both grainy: white and gray, switched by the
    visitor (data-theme on <html>, set before first paint).
-   Small monospace type for everything, lowercase like a
-   typewriter; one condensed display face for MANDO and the
-   names of the work. No colour but the work's own.
+   One face, Saira: small and plain for the text, bold and
+   wide for MANDO and the names of the work. No colour but
+   the work's own.
 ------------------------------------------------------------ */
 
 @theme inline {
-  --font-display: var(--font-display-face), "Arial Narrow", Impact, sans-serif;
-  --font-sans: var(--font-sans-face), "Helvetica Neue", Arial, sans-serif;
-  --font-mono: var(--font-mono-face), ui-monospace, Menlo, monospace;
+  --font-display: var(--font-saira-face), "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-saira-face), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-saira-face), "Helvetica Neue", Arial, sans-serif;
 }
 
 /* Grain: static noise, baked into the ground. Dark specks on white,
@@ -58,9 +58,10 @@
     background-image: var(--grain);
     background-size: 180px 180px;
     color: var(--fg);
-    font-family: var(--font-mono);
-    font-size: 13px;
-    line-height: 1.6;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.55;
+    letter-spacing: 0.01em;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: clip;
@@ -96,11 +97,11 @@
 @layer components {
   .display {
     font-family: var(--font-display);
-    font-variation-settings: "wdth" 75;
-    font-weight: 400;
+    font-variation-settings: "wdth" 112;
+    font-weight: 700;
     text-transform: uppercase;
-    line-height: 0.86;
-    letter-spacing: 0;
+    line-height: 0.95;
+    letter-spacing: 0.01em;
   }
 
   .frame {
@@ -154,8 +155,7 @@
   }
 
   .site-mark {
-    font-size: 30px;
-    padding-top: 3px;
+    font-size: 22px;
   }
 
   .site-nav {
@@ -234,7 +234,7 @@
 
   .home-mark {
     margin: 0;
-    font-size: clamp(72px, 9vw, 120px);
+    font-size: clamp(44px, 5.2vw, 76px);
   }
 
   .home-name {
@@ -278,6 +278,22 @@
   .showreel video {
     width: 100%;
     height: auto;
+  }
+
+  .showreel-sound {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--fg);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .showreel-sound:hover {
+    color: var(--muted);
   }
 
   .showreel-foot {
@@ -358,7 +374,7 @@
   }
 
   .work-title {
-    font-size: clamp(30px, 3.2vw, 52px);
+    font-size: clamp(20px, 2vw, 32px);
     transition: color 0.2s ease;
   }
 
@@ -452,7 +468,7 @@
 
   .project-title {
     margin: 4px 0 0;
-    font-size: clamp(56px, 8vw, 128px);
+    font-size: clamp(32px, 4.6vw, 68px);
   }
 
   .project-credit {

@@ -13,7 +13,8 @@ minimal and niche: type, grain and the work.
 
   Behind it is just the grainy color, with no photo or video.
 - **No opener.** The loading screen is removed.
-- **Work:** the label "work", very small. Then the single showreel (`reel-2026`) as the hero.
+- **Work:** the label "work", very small. Then the original hero film (`intro-hero`, 4:3, the
+  film the first site opened on) as the showreel, with a sound on/off switch.
   Then the full work list, as it is now (filter, numbered rows, true-shape media).
 - **BTS:** the label "bts" with no subtitle. One continuous masonry like his current site:
   no gaps between photos, some space at the sides, no room heads and no captions. The
@@ -26,8 +27,9 @@ minimal and niche: type, grain and the work.
 
 ## Calls made for the client (correctable)
 
-- **Type:** a monospace face (Fragment Mono) for all small text, lowercase like Supreme.
-  MANDO stays in the display face. Work titles keep the display face at a smaller size.
+- **Type (client's choice):** one face for everything, Saira. It's the closest free match to
+  the type Armando sent: squared letters, rounded corners, a little wide. Small text is regular.
+  MANDO and the names of the work are bold and wide (wdth 112), in capitals.
 - **Theme:** the first visit follows the system setting. The toggle choice is remembered
   (`localStorage`, key `mando:theme`). It's applied before first paint, so there is no flash.
 - **Inner pages:** a thin header with MANDO linking home, then work / bts / about / contact

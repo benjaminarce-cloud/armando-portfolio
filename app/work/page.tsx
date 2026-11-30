@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import Link from "@/components/shell/TransitionLink";
 import Showreel from "@/components/work/Showreel";
 import { FilteredWorkList, WorkList, type WorkFilter, type WorkRow } from "@/components/work/WorkList";
 import { clipBySlug, clipSources } from "@/lib/clips";
@@ -41,19 +40,14 @@ export default function WorkPage() {
     .map((c) => ({ id: c.id, label: c.label, count: clientCount(c.id) }))
     .filter((f) => f.count > 0);
 
-  const reel = clipBySlug("reel-2026");
+  // The film the site first opened on, full screen behind MANDO.
+  const reel = clipBySlug("intro-hero");
   const reelSources = clipSources(reel);
 
   return (
     <>
       <h1 className="frame page-label">work</h1>
       <Showreel poster={reelSources.poster} stream={reelSources.stream} src={reelSources.src} ratio={reel.ratio} />
-      <div className="frame showreel-foot meta">
-        <span>reel, 2026</span>
-        <Link href="/work/reel" className="text-link">
-          watch with sound
-        </Link>
-      </div>
       <Suspense fallback={<WorkList rows={rows} filters={filters} active={null} />}>
         <FilteredWorkList rows={rows} filters={filters} />
       </Suspense>
