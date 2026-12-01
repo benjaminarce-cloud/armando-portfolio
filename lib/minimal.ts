@@ -13,12 +13,14 @@ export const initialTheme = (stored: string | null, prefersDark: boolean): Theme
   stored === "light" || stored === "dark" ? stored : prefersDark ? "dark" : "light";
 
 /**
- * San Diego's date and time, the way Supreme's home page gives New York's:
- * `11/29/2026 05:26pm PST`.
+ * The date and time where the visitor is, the way Supreme's home page gives
+ * them: `11/29/2026 05:26pm PST` in San Diego, `08:26pm EST` in New York
+ * (Armando: "si alguien está en nyc que salga esa hora"). Pass a zone to
+ * read a particular place instead.
  */
-export function formatClock(date: Date): string {
+export function formatClock(date: Date, timeZone?: string): string {
   const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/Los_Angeles",
+    timeZone,
     month: "2-digit",
     day: "2-digit",
     year: "numeric",

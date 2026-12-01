@@ -123,7 +123,8 @@ export const clips: Clip[] = [
   clip("players-era", "Players Era", "4:3"),
   clip("usc-cine", "Game Cine", "9:16"),
   clip("gladden", "Gladden", "4:3"),
-  cropped(clip("nm-state-pregame", "Pregame", "4:3"), "c_crop,w_0.8854,h_1.0,g_center", "85:72"),
+  // Cloudinary reads relative crops to two decimals: this delivers 1688×1440.
+  cropped(clip("nm-state-pregame", "Pregame", "4:3"), "c_crop,w_0.88,h_1.0,g_center", "211:180"),
   clip("long-beach-pregame", "Pregame", "4:3"),
   clip("complex-deliverable", "Complex", "4:3"),
   // Behind the scenes, for the journal on /bts. Not projects.
@@ -137,7 +138,11 @@ export const clips: Clip[] = [
 
   // Offseason
   clip("offszn-wk1", "Week One", "16:9"),
-  cropped(clip("offszn-recap", "Recap", "4:5"), "c_crop,x_0.0528,y_0.2456,w_0.9611,h_0.5756", "4:3"),
+  // A 1384×1036 picture at 76,442 inside 1536×1920 (cropdetect over the whole
+  // film). Cloudinary reads relative crops to two decimals, so these are the
+  // two-decimal values that land on the picture's edges (checked: 1382×1036,
+  // no black). The same box crops the smaller preview loop exactly too.
+  cropped(clip("offszn-recap", "Recap", "4:5"), "c_crop,x_0.05,y_0.23,w_0.9,h_0.54", "4:3"),
   clip("offszn-vhs", "VHS", "4:3"),
 
   // NCAA golf championships

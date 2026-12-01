@@ -109,16 +109,10 @@ export default function Lightbox({
       aria-label={item.title}
       className="fixed inset-0 z-50 flex flex-col bg-[color:var(--bg)]"
     >
-      <div className="frame flex shrink-0 items-baseline justify-between gap-6 py-4">
-        <div className="min-w-0">
-          <p className="caps truncate">{item.title}</p>
-          {item.subject ? (
-            <p className="caps-xs truncate text-[color:var(--muted)]">
-              {item.subject}
-            </p>
-          ) : null}
-        </div>
-
+      {/* No caption over the piece (Armando: "remove if possible") — just the
+          count and the way out. The title still names the dialog and the
+          image for screen readers. */}
+      <div className="frame flex shrink-0 items-baseline justify-end gap-6 py-4">
         <div className="flex shrink-0 items-baseline gap-5">
           <span className="caps-xs tabular-nums text-[color:var(--muted)]">
             {index + 1} / {items.length}

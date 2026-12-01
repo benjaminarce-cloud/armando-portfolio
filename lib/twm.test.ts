@@ -60,6 +60,23 @@ describe("crops", () => {
     expect(clipBySlug("season-trailer-2425").ratio).toBe("89:67");
   });
 
+  it("crops the Offseason Recap to exactly the 4:3 picture inside its 4:5 frame", () => {
+    // Measured with ffmpeg cropdetect over the whole film: a 1384×1036 picture
+    // at 76,442 inside 1536×1920. Cloudinary reads relative crops to two
+    // decimals only, so the old x_0.0528 landed at 0.05 and the box sat low
+    // and ran past the picture, leaving black on the right and bottom. These
+    // two-decimal values land within a pixel of the picture on every side.
+    const { src, poster, preview } = clipSources(clipBySlug("offszn-recap"));
+    for (const url of [src, poster, preview!]) expect(url).toContain("c_crop,x_0.05,y_0.23,w_0.9,h_0.54/");
+    expect(clipBySlug("offszn-recap").ratio).toBe("4:3");
+  });
+
+  it("declares NM State Pregame at the shape Cloudinary actually delivers", () => {
+    // w_0.8854 is read as 0.88: the film comes out 1688×1440, not 1700×1440.
+    expect(clipSources(clipBySlug("nm-state-pregame")).src).toContain("c_crop,w_0.88,h_1.0,g_center/");
+    expect(clipBySlug("nm-state-pregame").ratio).toBe("211:180");
+  });
+
   it("leaves clips without bars alone", () => {
     const { src } = clipSources(clipBySlug("cash-app-bait-house"));
     expect(src).not.toContain("c_crop");

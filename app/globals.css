@@ -55,6 +55,9 @@
 
   body {
     margin: 0;
+    /* At least a screen tall, so the grain reaches the bottom on short pages. */
+    min-height: 100vh;
+    min-height: 100svh;
     background-color: var(--bg);
     background-image: var(--grain);
     background-size: 180px 180px;
@@ -514,11 +517,34 @@
     margin-inline: auto;
   }
 
-  /* A film and its caption, centred together at the film's own width, so
-     the caption starts under the film's edge rather than the page's. */
+  /* A film page opens on the film: centred in the screen under the header,
+     and fitted to it, so the whole frame is in view at its own shape rather
+     than stretched to the page's width. The title and credits follow below.
+     On a phone the film simply leads the page. */
+  .project-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-block: 24px;
+  }
+
+  .project-stage > * {
+    width: 100%;
+  }
+
+  @media (min-width: 768px) {
+    .project-stage {
+      min-height: calc(100svh - var(--head-h));
+    }
+  }
+
   .piece-figure {
-    width: min(100%, calc(86vh * var(--r, 1.7778)));
+    width: min(100%, calc((100svh - var(--head-h) - 48px) * var(--r, 1.7778)));
     margin-inline: auto;
+  }
+
+  .piece-figure .piece-box {
+    width: 100%;
   }
 
   /* -----------------------------

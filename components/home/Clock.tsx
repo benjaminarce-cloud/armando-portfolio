@@ -9,8 +9,9 @@ const subscribe = (notify: () => void) => {
 };
 
 /**
- * San Diego's date and time, live. Empty in the server HTML (the server's
- * clock is not the visitor's moment), filled the instant the page hydrates.
+ * The visitor's own date, time and zone, live. Empty in the server HTML (the
+ * server's clock and zone are not the visitor's), filled the instant the page
+ * hydrates.
  */
 export default function Clock() {
   const now = useSyncExternalStore(subscribe, () => formatClock(new Date()), () => "");

@@ -71,9 +71,6 @@ function Piece({
         <div className="piece-box overflow-hidden bg-[color:var(--bg)]" style={{ aspectRatio: aspect(clip.ratio) }}>
           <FilmPlayer src={src} poster={poster} autoStart={false} />
         </div>
-        <figcaption className="meta mt-2">
-          {clip.title}
-        </figcaption>
       </figure>
     );
   }

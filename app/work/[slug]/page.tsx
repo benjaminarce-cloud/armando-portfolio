@@ -16,9 +16,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 /**
- * One film, alone: who it was for, what it is, what he did on it, then the
- * film at its own shape, and the way back to its section. A project's notes
- * travel with its main film only.
+ * One film, alone. Clicking a tile opens on the film itself, centred in the
+ * screen and fitted to it (Armando: open it centred, not stretched to the
+ * page); under it, who it was for, what it is, what he did on it, and the way
+ * back to its section. A project's notes travel with its main film only.
  */
 export default async function PiecePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -33,6 +34,10 @@ export default async function PiecePage({ params }: { params: Promise<{ slug: st
 
   return (
     <article className="project">
+      <div className="frame project-stage">
+        <Breakdown project={film} />
+      </div>
+
       <header className="frame project-head">
         <Link href={back} className="project-client">
           {client.label.toLowerCase()}
@@ -58,10 +63,6 @@ export default async function PiecePage({ params }: { params: Promise<{ slug: st
           </a>
         ) : null}
       </header>
-
-      <div className="frame project-work">
-        <Breakdown project={film} />
-      </div>
 
       <div className="frame project-back">
         <Link href={back} className="text-link">

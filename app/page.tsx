@@ -7,7 +7,7 @@ import { PAGES } from "@/lib/minimal";
 /**
  * Home, the way supreme.com's is: one column in the middle of the page —
  * MANDO, then "mando" in the small type (he goes by Mando, not his full
- * name), San Diego's date and time — and under it the four places, centred.
+ * name), the visitor's own date and time — and under it the four places, centred.
  * Behind it, the showreel the first site opened on.
  */
 export default function Page() {
