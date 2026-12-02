@@ -6,8 +6,9 @@ import { PAGES } from "@/lib/minimal";
 
 /**
  * Home, the way supreme.com's is: one column in the middle of the page —
- * MANDO, then "mando" in the small type (he goes by Mando, not his full
- * name), the visitor's own date and time — and under it the four places, centred.
+ * "mando" in the small type (he goes by Mando, not his full name; no big
+ * wordmark), the visitor's own date and time — and under it the four places,
+ * centred.
  * Behind it, the showreel the first site opened on.
  */
 export default function Page() {
@@ -16,8 +17,7 @@ export default function Page() {
     <section className="home" aria-label="Mando">
       <Reel poster={reel.poster} stream={reel.stream} src={reel.src} />
       <div className="home-stack">
-        <h1 className="home-mark mark">Mando</h1>
-        <p className="home-name">mando</p>
+        <h1 className="home-name">mando</h1>
         <p className="home-time">
           <Clock />
         </p>

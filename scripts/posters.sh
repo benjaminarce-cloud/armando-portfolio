@@ -79,6 +79,11 @@ POSTERS=(
   "cash-app-bait-house::6.00"      # on her phone under the BAIT sign
   "pregame-game-one::2.00"         # AZTECS 0, lacing a red shoe
   "pregame-bill-walton::13.50"     # the tie-dye warmups, in a row
+
+  # December drop
+  # Full 4:3 until ~6.5s, letterboxed after: poster and loop both come from
+  # the opening, so the tile shows no bars.
+  "maryland-recap::0.50"           # the coach at the roster wall
 )
 
 for entry in "${POSTERS[@]}"; do

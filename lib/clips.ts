@@ -55,6 +55,19 @@ const clip = (slug: string, title: string, ratio: Ratio): Clip => ({
  */
 const cropped = (c: Clip, crop: string, ratio: Ratio): Clip => ({ ...c, crop, ratio });
 
+/**
+ * Pin a re-uploaded clip to the versions Cloudinary gave its files. A
+ * re-upload keeps the same address, and a browser that already watched the old
+ * file can keep serving it from its own cache; a version in the address makes
+ * it a new address.
+ */
+const fresh = (c: Clip, v: { film: number; preview: number; poster: number }): Clip => ({
+  ...c,
+  filmId: `v${v.film}/${c.filmId}`,
+  previewId: c.previewId && `v${v.preview}/${c.previewId}`,
+  posterId: `v${v.poster}/${c.posterId}`,
+});
+
 /** The eleven NCAA golf postcards, and the eight from practice. */
 const postcards = (
   entries: [slug: string, title: string][],
@@ -118,7 +131,9 @@ export const clips: Clip[] = [
   // December drop. The Maryland recap ships letterboxed and is cut back to
   // 16:9 in transcode.sh; the rest are delivered at the shape declared.
   clip("maryland-pregame", "Pregame", "4:3"),
-  clip("maryland-recap", "Recap", "16:9"),
+  // As he exported it: full 4:3 for the opening, letterboxed after. Not cut.
+  // Re-uploaded Dec 2026 (it had been cut to 16:9), so pinned to the new files.
+  fresh(clip("maryland-recap", "Recap", "4:3"), { film: 1796172404, preview: 1796172353, poster: 1796172351 }),
   cropped(clip("players-era-teaser", "Teaser", "4:3"), "c_crop,w_0.9,h_1.0,g_center", "6:5"),
   clip("players-era", "Players Era", "4:3"),
   clip("usc-cine", "Game Cine", "9:16"),

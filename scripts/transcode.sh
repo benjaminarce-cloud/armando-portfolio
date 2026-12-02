@@ -208,9 +208,9 @@ CROPS=(
   # Pillarboxed to 2268 wide inside 4:3. The nearest shape the grid lays out
   # is square, which costs 54px a side.
   "practice-new-person::crop=2160:2160:360:0"
-  # Letterboxed to 2880x1776 inside 4:3. Cut to 16:9, which costs 78px top
-  # and bottom of picture, so it lays out as the wide shape it is.
-  "maryland-recap::crop=2880:1620:0:270"
+  # maryland-recap is NOT cropped: it opens on full 4:3 shots and only then
+  # goes letterboxed, so a 16:9 cut took a quarter off the opening (Armando:
+  # "stretched to fit"). It ships as he exported it, 4:3.
 )
 
 crop_for() {

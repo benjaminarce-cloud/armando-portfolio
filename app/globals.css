@@ -14,7 +14,6 @@
   --font-display: var(--font-saira-face), "Helvetica Neue", Arial, sans-serif;
   --font-sans: var(--font-saira-face), "Helvetica Neue", Arial, sans-serif;
   --font-mono: var(--font-saira-face), "Helvetica Neue", Arial, sans-serif;
-  --font-mark: var(--font-mark-face), "Arial Black", Impact, sans-serif;
 }
 
 /* Grain: static noise, baked into the ground. Dark specks on white,
@@ -99,15 +98,6 @@
 }
 
 @layer components {
-  /* MANDO itself. */
-  .mark {
-    font-family: var(--font-mark);
-    font-weight: 400;
-    text-transform: uppercase;
-    line-height: 0.9;
-    letter-spacing: 0.01em;
-  }
-
   .display {
     font-family: var(--font-display);
     font-variation-settings: "wdth" 112;
@@ -167,8 +157,9 @@
     height: var(--head-h);
   }
 
+  /* "mando", in the same small type as the links beside it. */
   .site-mark {
-    font-size: 20px;
+    color: var(--fg);
   }
 
   .site-nav {
@@ -269,22 +260,15 @@
     text-align: center;
   }
 
-  /* MANDO is exactly as wide as the date and time under it. Measured: the
-     date line is 12.21em wide in Saira, MANDO is 4.37em in Bowlby One, so
-     MANDO set at 2.79 times the line's size spans the same width (the
-     line varies by under half a percent with the date). */
   .home-stack {
     --home-text: 14px;
   }
 
-  .home-mark {
-    margin: 0;
-    font-size: calc(var(--home-text) * 2.794);
-  }
-
+  /* "mando", small: the one name on Home, no big wordmark. */
   .home-name {
-    margin-top: 12px;
+    margin: 0;
     font-size: var(--home-text);
+    font-weight: 400;
   }
 
   .home-time {

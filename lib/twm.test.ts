@@ -77,6 +77,20 @@ describe("crops", () => {
     expect(clipBySlug("nm-state-pregame").ratio).toBe("211:180");
   });
 
+  it("ships the Maryland Recap whole, at the 4:3 he exported, not cut to 16:9", () => {
+    // It opens on full 4:3 shots before going letterboxed; a 16:9 cut took a
+    // quarter of the opening away ("stretched to fit").
+    expect(clipBySlug("maryland-recap").ratio).toBe("4:3");
+    expect(clipBySlug("maryland-recap").crop).toBeUndefined();
+  });
+
+  it("asks for the re-uploaded Maryland files by version, so no browser keeps the old cut", () => {
+    const { src, preview, poster } = clipSources(clipBySlug("maryland-recap"));
+    expect(src).toContain("/f_auto,q_auto/v1796172404/mando/maryland-recap.mp4");
+    expect(preview).toContain("/v1796172353/mando/maryland-recap-preview.mp4");
+    expect(poster).toContain("/v1796172351/mando/maryland-recap-poster.jpg");
+  });
+
   it("leaves clips without bars alone", () => {
     const { src } = clipSources(clipBySlug("cash-app-bait-house"));
     expect(src).not.toContain("c_crop");

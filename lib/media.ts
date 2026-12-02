@@ -23,7 +23,7 @@ const LOCAL = process.env.NEXT_PUBLIC_LOCAL_MEDIA === "1";
  */
 const base = (kind: "video" | "image", transform: string, id: string, crop?: string) =>
   LOCAL
-    ? `/${id}`
+    ? `/${id.replace(/^v\d+\//, "")}` // local files carry no Cloudinary version
     : `https://res.cloudinary.com/${CLOUD}/${kind}/upload/${crop ? `${crop}/` : ""}${transform}/${id}`;
 
 /** The film itself, streamed at whatever the browser handles best. */
