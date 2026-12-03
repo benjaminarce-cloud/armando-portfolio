@@ -35,6 +35,8 @@ SEPT="${SEPT_SRC:-$ROOT/media/september-2026}"
 OCT="${OCT_SRC:-$ROOT/media/october-2026}"
 NOV="${NOV_SRC:-$ROOT/media/november-2026}"
 DEC="${DEC_SRC:-$ROOT/media/december-2026}"
+# The Redken drop (Dec 2026), a client of its own rather than a month.
+REDKEN="${REDKEN_SRC:-$ROOT/media/redken-2026}"
 
 mkdir -p "$OUT"
 
@@ -171,6 +173,18 @@ CLIPS=(
   "DEC::complexdeliverable.mov::complex-deliverable"
   "DEC::BTSCHILL.mov::bts-chill"
   "DEC::Video Nov 17 2026, 10 35 25 AM.mov::studio-day"
+
+  # --- Redken -----------------------------------------------------------
+  # The All Soft glambot shoot at Redken 5th Avenue NYC: the Maneater cut
+  # naming the talent, the grain looks, Betsy Moulthrop's spot, a black-and-
+  # white cut inside an iris, and his workflow breakdown of the shoot. All
+  # 2880x2160. The iris and the grain's thin gate are the look, not bars, so
+  # those ship whole; Betsy's square is pillarboxed and is cropped below.
+  "REDKEN::REDKENMANEATER4_diffcover.mov::redken-maneater"
+  "REDKEN::LOOKSGRAIN.mov::redken-looks"
+  "REDKEN::BETSYSPACE.mov::redken-betsy"
+  "REDKEN::LANAREDKEN.mov::redken-bw"
+  "REDKEN::BTSREDKENMA.mov::redken-bts"
 )
 
 # Long edge cap for the film, and for the hover preview.
@@ -208,6 +222,8 @@ CROPS=(
   # Pillarboxed to 2268 wide inside 4:3. The nearest shape the grid lays out
   # is square, which costs 54px a side.
   "practice-new-person::crop=2160:2160:360:0"
+  # A square pillarboxed inside 4:3, over the whole film (cropdetect, Dec 2026).
+  "redken-betsy::crop=2160:2160:360:0"
   # maryland-recap is NOT cropped: it opens on full 4:3 shots and only then
   # goes letterboxed, so a 16:9 cut took a quarter off the opening (Armando:
   # "stretched to fit"). It ships as he exported it, 4:3.
@@ -253,6 +269,7 @@ for entry in "${CLIPS[@]}"; do
     OCT) in="$OCT/$rel" ;;
     NOV) in="$NOV/$rel" ;;
     DEC) in="$DEC/$rel" ;;
+    REDKEN) in="$REDKEN/$rel" ;;
     ROOT) in="$ROOT/$rel" ;;
     *) echo "!! unknown root '$root' for $slug" >&2; continue ;;
   esac

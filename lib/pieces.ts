@@ -34,9 +34,10 @@ export type PhotoItem = { slug: string; project: string; alt: string };
 /**
  * The sections of Work, in order; it opens on the first. Photo follows them.
  * FIFA (the World Cup Final, a section of its own at his ask) sits with the
- * other big leagues, between NCAA and NFL.
+ * other big leagues, between NCAA and NFL. Redken, the newest client, comes
+ * straight after the section the page opens on, the way a new drop leads.
  */
-export const SECTIONS: ClientId[] = ["sdsu-basketball", "cash-app", "ncaa", "fifa", "nfl", "kendra-scott", "sdsu-athletics", "also"];
+export const SECTIONS: ClientId[] = ["sdsu-basketball", "redken", "cash-app", "ncaa", "fifa", "nfl", "kendra-scott", "sdsu-athletics", "also"];
 
 /**
  * Photos of Armando himself, kept out of the Photo section at his ask: the

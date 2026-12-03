@@ -63,7 +63,19 @@ describe("Armando's names", () => {
 
 describe("sections", () => {
   it("open on SDSU Basketball and run in the agreed order", () => {
-    expect(SECTIONS).toEqual(["sdsu-basketball", "cash-app", "ncaa", "fifa", "nfl", "kendra-scott", "sdsu-athletics", "also"]);
+    expect(SECTIONS).toEqual(["sdsu-basketball", "redken", "cash-app", "ncaa", "fifa", "nfl", "kendra-scott", "sdsu-athletics", "also"]);
+  });
+
+  it("give Redken a section of its own, second, holding the five All Soft films", () => {
+    expect(SECTIONS[1]).toBe("redken");
+    expect(piecesIn("redken").map((p) => p.slug)).toEqual([
+      "redken",
+      "redken-looks",
+      "redken-betsy",
+      "redken-black-and-white",
+      "redken-workflow",
+    ]);
+    expect(piecesIn("also").some((p) => p.client === "redken")).toBe(false);
   });
 
   it("give the World Cup Final a FIFA section of its own", () => {

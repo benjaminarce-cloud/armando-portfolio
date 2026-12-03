@@ -13,6 +13,7 @@ describe("clients", () => {
       "NFL",
       "Cash App",
       "Kendra Scott",
+      "Redken",
       "NASCAR",
       "NCAA",
       "FIFA",

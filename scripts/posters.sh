@@ -84,6 +84,13 @@ POSTERS=(
   # Full 4:3 until ~6.5s, letterboxed after: poster and loop both come from
   # the opening, so the tile shows no bars.
   "maryland-recap::0.50"           # the coach at the roster wall
+
+  # Redken
+  "redken-maneater::0.77"          # gold and feathers, hair in the air
+  "redken-looks::1.00"             # the cream dress against the curtain
+  "redken-betsy::5.70"             # the hair flip under ALL SOFT
+  "redken-bw::16.66"               # the blonde, hair lifting, in the iris
+  "redken-bts::12.93"              # on the riser, the blower in frame
 )
 
 for entry in "${POSTERS[@]}"; do

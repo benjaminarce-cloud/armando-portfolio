@@ -18,6 +18,7 @@ export type ClientId =
   | "nfl"
   | "cash-app"
   | "kendra-scott"
+  | "redken"
   | "nascar"
   | "ncaa"
   | "fifa"
@@ -31,6 +32,7 @@ export const clients: Client[] = [
   { id: "nfl", label: "NFL", line: "" },
   { id: "cash-app", label: "Cash App", line: "Lightning Lake Bait House, ComplexCon 2026" },
   { id: "kendra-scott", label: "Kendra Scott", line: "Texas gameday" },
+  { id: "redken", label: "Redken", line: "All Soft, 5th Avenue NYC" },
   { id: "nascar", label: "NASCAR", line: "San Diego, official livestream" },
   { id: "ncaa", label: "NCAA", line: "Golf championships" },
   { id: "fifa", label: "FIFA", line: "World Cup" },

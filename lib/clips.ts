@@ -127,6 +127,14 @@ export const clips: Clip[] = [
   clip("volleyball-2026", "Intro", "4:3"),
   clip("soccer-media-day", "Media Day", "4:3"),
 
+  // Redken, the All Soft glambot shoot. All 4:3 as delivered except Betsy's,
+  // a square that transcode.sh cuts out of its pillarbox.
+  clip("redken-maneater", "Maneater", "4:3"),
+  clip("redken-looks", "Looks", "4:3"),
+  clip("redken-betsy", "Betsy Moulthrop", "1:1"),
+  clip("redken-bw", "Black and White", "4:3"),
+  clip("redken-bts", "Workflow", "4:3"),
+
   // November drop
   // December drop. The Maryland recap ships letterboxed and is cut back to
   // 16:9 in transcode.sh; the rest are delivered at the shape declared.

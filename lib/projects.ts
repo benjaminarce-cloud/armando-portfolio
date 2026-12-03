@@ -81,6 +81,74 @@ export const projects: Project[] = [
   // What follows is strongest first: the pieces that stop you, then the shoots
   // with depth behind them, then the quieter one-offs, then the studies.
 
+  // Redken, delivered in December after the month's drop: the All Soft
+  // glambot shoot at Redken 5th Avenue NYC, five films and a client of its
+  // own. Each film is its own project, so each carries the New mark.
+  {
+    slug: "redken",
+    title: "Maneater",
+    client: "redken",
+    drop: "2026-12",
+    subject: "Redken All Soft — 5th Avenue NYC",
+    year: 2026,
+    kind: "video",
+    role: DIRECTOR,
+    cover: "redken-maneater",
+    media: video("redken-maneater"),
+  },
+
+  {
+    slug: "redken-looks",
+    title: "All Soft Looks",
+    client: "redken",
+    drop: "2026-12",
+    subject: "Redken All Soft — 5th Avenue NYC",
+    year: 2026,
+    kind: "video",
+    role: DIRECTOR,
+    cover: "redken-looks",
+    media: video("redken-looks"),
+  },
+
+  {
+    slug: "redken-betsy",
+    title: "Starring Betsy Moulthrop",
+    client: "redken",
+    drop: "2026-12",
+    subject: "Redken All Soft",
+    year: 2026,
+    kind: "video",
+    role: DIRECTOR,
+    cover: "redken-betsy",
+    media: video("redken-betsy"),
+  },
+
+  {
+    slug: "redken-black-and-white",
+    title: "All Soft in Black and White",
+    client: "redken",
+    drop: "2026-12",
+    subject: "Redken All Soft",
+    year: 2026,
+    kind: "video",
+    role: DIRECTOR,
+    cover: "redken-bw",
+    media: video("redken-bw"),
+  },
+
+  {
+    slug: "redken-workflow",
+    title: "Glambot Workflow",
+    client: "redken",
+    drop: "2026-12",
+    subject: "Redken All Soft — Behind the Scenes",
+    year: 2026,
+    kind: "video",
+    role: DIRECTOR,
+    cover: "redken-bts",
+    media: video("redken-bts"),
+  },
+
   // The December drop: the Players Era trip, four pregames and a game cine
   // for Aztec basketball, and the Complex cut that joins the Cash App shoot.
   {
