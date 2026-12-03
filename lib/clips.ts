@@ -231,10 +231,27 @@ export function clipBySlug(slug: string): Clip {
   return found;
 }
 
+/**
+ * Films that need more than 10 Mbps at the highest quality (measured Dec 2026,
+ * up to 29 for bts-chill), too much to play through on a phone.
+ */
+const HEAVY = new Set([
+  "bts-chill",
+  "studio-day",
+  "perso-dump",
+  "players-era-teaser",
+  "chase-trailer",
+  "march-madness",
+  "jazz-dump",
+  "strictly-week-7",
+  "cash-app-bait-house",
+  "blackout-trailer",
+]);
+
 /** Resolved URLs for a clip. */
 export const clipSources = (c: Clip) => ({
   poster: imageUrl(c.posterId, 1600, c.crop),
-  src: filmUrl(c.filmId, c.crop),
+  src: filmUrl(c.filmId, c.crop, HEAVY.has(c.slug)),
   preview: c.previewId ? previewUrl(c.previewId, c.crop) : undefined,
   stream: streamUrl(c.filmId, c.crop),
 });

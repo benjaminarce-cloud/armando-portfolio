@@ -87,7 +87,7 @@ describe("crops", () => {
 
   it("asks for the re-uploaded Maryland files by version, so no browser keeps the old cut", () => {
     const { src, preview, poster } = clipSources(clipBySlug("maryland-recap"));
-    expect(src).toContain("/f_auto,q_auto/v1796172404/mando/maryland-recap.mp4");
+    expect(src).toContain("/f_auto,q_auto:best/v1796172404/mando/maryland-recap.mp4");
     expect(preview).toContain("/v1796172353/mando/maryland-recap-preview.mp4");
     expect(poster).toContain("/v1796172351/mando/maryland-recap-poster.jpg");
   });

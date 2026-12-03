@@ -26,9 +26,13 @@ const base = (kind: "video" | "image", transform: string, id: string, crop?: str
     ? `/${id.replace(/^v\d+\//, "")}` // local files carry no Cloudinary version
     : `https://res.cloudinary.com/${CLOUD}/${kind}/upload/${crop ? `${crop}/` : ""}${transform}/${id}`;
 
-/** The film itself, streamed at whatever the browser handles best. */
-export const filmUrl = (id: string, crop?: string) =>
-  base("video", "f_auto,q_auto", `${id}.mp4`, crop);
+/**
+ * The film itself, the one that plays on click: Cloudinary's highest automatic
+ * quality. `heavy` is for the few masters that come out too big to play without
+ * stalling at that setting, which get the standard one instead.
+ */
+export const filmUrl = (id: string, crop?: string, heavy = false) =>
+  base("video", heavy ? "f_auto,q_auto" : "f_auto,q_auto:best", `${id}.mp4`, crop);
 
 /** The muted loop that plays under the cursor. Small on purpose. */
 export const previewUrl = (id: string, crop?: string) =>
